@@ -1,0 +1,3080 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZENITH PRO — Xbox 360 Gamepad Emülatörü &amp; Analog Monitör</title>
+  <style>
+    :root {
+      --bg-0: #080c15;
+      --bg-1: #0f1626;
+      --bg-2: #162035;
+      --bg-3: #1e2b45;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.48);
+      --text-0: #f8fafc;
+      --text-1: #cbd5e1;
+      --text-2: #7c8ea8;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --xbox: #22c55e;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 6%, rgba(34, 197, 94, 0.08), transparent 34%),
+        radial-gradient(circle at 88% 8%, rgba(34, 211, 238, 0.08), transparent 36%),
+        var(--bg-0);
+      color: var(--text-0);
+      min-height: 100vh;
+      line-height: 1.4;
+      font-size: 13px;
+    }
+
+    .app {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: rgba(15, 22, 38, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.28), rgba(34, 211, 238, 0.22));
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; color: var(--xbox);
+    }
+
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.01em; }
+    .brand-sub { font-size: 11.5px; color: var(--text-2); }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-3);
+      color: var(--text-0);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .status-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--bg-2); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 600; color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .pill.connected .dot { background: var(--emerald); box-shadow: 0 0 8px rgba(52, 211, 153, 0.8); }
+    .pill.disconnected .dot { background: var(--rose); box-shadow: 0 0 8px rgba(251, 113, 133, 0.8); }
+    .pill.preview .dot { background: var(--amber); box-shadow: 0 0 8px rgba(251, 191, 36, 0.8); }
+
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .tab-pane.active { display: flex; }
+
+    .card {
+      background: rgba(15, 22, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-1);
+    }
+
+    .card-hint { font-size: 11.5px; color: var(--text-2); }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-0);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: var(--border-strong); background: var(--bg-3); }
+    .btn.primary { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .btn.primary:hover { background: rgba(34, 197, 94, 0.28); }
+    .btn.danger { border-color: rgba(251, 113, 133, 0.35); color: #fecdd3; }
+    .btn.danger:hover { background: rgba(251, 113, 133, 0.18); }
+    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+
+    .banner {
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .banner.visible { display: flex; }
+
+    .banner.warn {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+    }
+
+    .banner.err {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    .banner.capture {
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #cffafe;
+      animation: pulseBorder 1.1s infinite;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.25); }
+      50% { box-shadow: 0 0 18px 0 rgba(34, 211, 238, 0.35); }
+    }
+
+    /* Emulator Toolbar */
+    .emu-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-group { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+
+    .switch-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      cursor: pointer; font-weight: 600; color: var(--text-1); user-select: none;
+    }
+
+    .switch-label input { display: none; }
+
+    .switch-track {
+      width: 38px; height: 21px; border-radius: 999px;
+      background: #0a101d; border: 1px solid var(--border);
+      position: relative; transition: all 0.15s ease;
+    }
+
+    .switch-track::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: var(--text-2); transition: all 0.15s ease;
+    }
+
+    .switch-label input:checked + .switch-track {
+      background: rgba(34, 197, 94, 0.26);
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+
+    .switch-label input:checked + .switch-track::after {
+      transform: translateX(17px);
+      background: var(--xbox);
+    }
+
+    .profile-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    select, input[type="number"], input[type="text"] {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--text-0);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    select:focus, input:focus { border-color: var(--cyan); }
+
+    /* 3-Column x360ce Workspace */
+    .emu-grid {
+      display: grid;
+      grid-template-columns: 385px minmax(360px, 1fr) 405px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1240px) {
+      .emu-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Left Column: Bindings */
+    .bindings-scroll {
+      max-height: 700px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bind-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin: 4px 0 4px;
+    }
+
+    .bind-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 48px 66px 24px;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 7px;
+      border-radius: 9px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      transition: border-color 0.12s ease;
+    }
+
+    .bind-row.active-row-hl {
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .bind-row.recording {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .ctrl-tag {
+      font-size: 11px; font-weight: 800; text-align: center;
+      padding: 4px 5px; border-radius: 6px;
+      background: var(--bg-2); color: var(--text-0);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .bind-select { width: 100%; padding: 4px 6px; font-size: 11.5px; }
+
+    .mini-meter {
+      height: 8px; border-radius: 999px; background: #182238; overflow: hidden;
+    }
+
+    .mini-meter > div {
+      height: 100%; width: 0%; background: var(--xbox);
+      transition: width 0.04s linear;
+    }
+
+    /* Center Column: SVG + Radars */
+    .pad-center {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pad-svg-wrap {
+      background: radial-gradient(circle at 50% 45%, #16223a 0%, #0b1120 75%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg#xbox-svg {
+      width: 100%;
+      max-width: 490px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .svg-ctl { cursor: pointer; transition: filter 0.08s ease; }
+    .svg-ctl:hover { filter: brightness(1.2); }
+
+    .triggers-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .trig-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trig-head {
+      display: flex; justify-content: space-between;
+      font-size: 11.5px; font-weight: 700; margin-bottom: 6px;
+    }
+
+    .trig-bar {
+      height: 10px; border-radius: 999px; background: #182238; overflow: hidden;
+    }
+
+    .trig-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--xbox));
+      transition: width 0.03s linear;
+    }
+
+    .radars-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .radar-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas.radar-canvas {
+      width: 156px;
+      height: 156px;
+      display: block;
+    }
+
+    .radar-coords {
+      font-size: 11px;
+      color: var(--text-1);
+      text-align: center;
+    }
+
+    .rumble-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Right Column: Curve Editor & Sliders */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .sub-tab {
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text-2);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--bg-3);
+      color: var(--text-0);
+      border-color: var(--border-strong);
+    }
+
+    canvas#curve-canvas {
+      width: 100%;
+      height: 215px;
+      display: block;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: crosshair;
+      margin-bottom: 8px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text-1);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--text-0);
+    }
+
+    .slider-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .slider-row {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-top span:first-child { color: var(--text-1); font-weight: 600; }
+    .slider-top span:last-child { color: var(--cyan); font-weight: 700; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .stick-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .check-box {
+      display: flex; align-items: center; gap: 7px;
+      background: #0b1120; border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 9px; font-size: 11.5px; cursor: pointer;
+    }
+
+    .per-btn-table {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .per-btn-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 56px 26px;
+      align-items: center;
+      gap: 8px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tab 2: 75% Keyboard Monitor */
+    .kb-shell {
+      background: linear-gradient(180deg, #131b2e 0%, #0d1322 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .kb-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 713 / 297;
+      min-height: 210px;
+      user-select: none;
+    }
+
+    .key {
+      position: absolute; border-radius: 7px; background: #182238;
+      border: 1px solid rgba(148, 163, 184, 0.22); overflow: hidden;
+      cursor: pointer; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 3px 4px;
+    }
+
+    .key.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px var(--cyan), 0 0 12px rgba(34, 211, 238, 0.28);
+      z-index: 3;
+    }
+
+    .key.knob {
+      background: #131b2c; border-style: dashed; cursor: default;
+      align-items: center; justify-content: center; padding: 2px 1px;
+    }
+
+    .key.knob .key-label {
+      font-size: 7.5px; color: var(--text-2); text-align: center;
+    }
+
+    /* MIDI Studio Styles */
+    .midi-stage {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 1120px) { .midi-stage { grid-template-columns: 1fr; } }
+
+    .piano-wrap {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    .piano-keys {
+      position: relative;
+      height: 165px;
+      min-width: 680px;
+      user-select: none;
+    }
+
+    .pkey-white {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      border: 1px solid #475569;
+      border-radius: 0 0 7px 7px;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 6px;
+      cursor: pointer;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .pkey-white.active {
+      background: linear-gradient(180deg, #a5f3fc 0%, #22d3ee 100%);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+    }
+
+    .pkey-black {
+      position: absolute;
+      top: 0;
+      height: 62%;
+      background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
+      border: 1px solid #334155;
+      border-radius: 0 0 5px 5px;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 5px;
+      cursor: pointer;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .pkey-black.active {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.65);
+    }
+
+    .pkey-at {
+      position: absolute;
+      left: 0; right: 0; bottom: 0; height: 0%;
+      background: rgba(251, 191, 36, 0.55);
+      pointer-events: none;
+    }
+
+    .pkey-qwerty {
+      position: relative; z-index: 2;
+      font-size: 10px; font-weight: 800; opacity: 0.85;
+    }
+
+    .pkey-note {
+      position: relative; z-index: 2;
+      font-size: 9px; font-weight: 700; opacity: 0.65;
+    }
+
+    .midi-wheels-faders {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .pb-col {
+      width: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pb-track {
+      position: relative;
+      width: 20px;
+      flex: 1;
+      min-height: 110px;
+      background: #162035;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pb-center-line {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 2px; background: rgba(148, 163, 184, 0.45);
+    }
+
+    .pb-thumb {
+      position: absolute;
+      left: 2px; right: 2px;
+      height: 14px;
+      top: calc(50% - 7px);
+      border-radius: 999px;
+      background: var(--cyan);
+      transition: top 0.03s linear;
+    }
+
+    .cc-faders-grid {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
+    .cc-fader-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .midi-lower-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) { .midi-lower-grid { grid-template-columns: 1fr; } }
+
+    .midi-param-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 780px) { .midi-param-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .midi-field {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .midi-field label { font-size: 11px; color: var(--text-2); font-weight: 600; }
+
+    .midi-cc-edit-row {
+      display: grid;
+      grid-template-columns: 92px 62px 1fr 86px 26px;
+      gap: 6px;
+      align-items: center;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+
+    .midi-log {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      height: 360px;
+      overflow-y: auto;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .midi-log-row {
+      display: grid;
+      grid-template-columns: 74px 44px 1fr;
+      gap: 8px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: rgba(22, 32, 53, 0.55);
+    }
+
+    .mtag-note-on { color: #34d399; font-weight: 700; }
+    .mtag-note-off { color: #94a3b8; font-weight: 700; }
+    .mtag-at { color: #fbbf24; font-weight: 700; }
+    .mtag-cc { color: #22d3ee; font-weight: 700; }
+    .mtag-pb { color: #a78bfa; font-weight: 700; }
+
+    .key-fill {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+      background: var(--cyan); opacity: 0.78; pointer-events: none;
+    }
+
+    .key-label {
+      position: relative; z-index: 2; font-size: clamp(9px, 0.9vw, 11px);
+      font-weight: 700; color: var(--text-0); line-height: 1.05;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .key-val {
+      position: relative; z-index: 2; font-size: clamp(8px, 0.75vw, 10px);
+      font-weight: 700; color: #e2e8f0; text-align: right; opacity: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .key.active .key-val, .key.show-val .key-val { opacity: 1; }
+
+    .grid-bottom { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+    @media (max-width: 1020px) { .grid-bottom { grid-template-columns: 1fr; } }
+
+    canvas#scope {
+      width: 100%; height: 245px; display: block;
+      background: #0a101d; border: 1px solid var(--border); border-radius: 10px;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; min-height: 22px; margin-top: 8px; }
+    .legend-item {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px; border-radius: 999px; background: var(--bg-2);
+      border: 1px solid var(--border); font-size: 11.5px;
+    }
+    .legend-swatch { width: 8px; height: 8px; border-radius: 50%; }
+
+    .side-stack { display: flex; flex-direction: column; gap: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-box { background: #0c1220; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+    .stat-k { font-size: 11px; color: var(--text-2); }
+    .stat-v { font-size: 13.5px; font-weight: 700; }
+
+    .active-list { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; }
+    .active-row-k {
+      display: grid; grid-template-columns: 60px 1fr 112px; align-items: center; gap: 8px;
+      background: #0c1220; border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 11.5px;
+    }
+    .bar-bg { height: 7px; border-radius: 999px; background: #172033; overflow: hidden; }
+    .bar-fg { height: 100%; border-radius: 999px; background: var(--cyan); }
+
+    code { font-family: "Cascadia Code", Consolas, monospace; color: var(--cyan); font-size: 11px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">X360</div>
+        <div>
+          <h1>ZENITH PRO · Xbox 360 Emülatör &amp; Analog Monitör</h1>
+          <div class="brand-sub">x360ce Tarzı Tam Kişiselleştirilebilir Manyetik Klavye Kontrolcüsü</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button id="tab-btn-emu" class="nav-tab active" type="button">Xbox 360 Emülatörü (x360ce)</button>
+        <button id="tab-btn-midi" class="nav-tab" type="button">MIDI Kontrolcü &amp; Synth</button>
+        <button id="tab-btn-kb" class="nav-tab" type="button">75% Klavye Sensör Monitörü</button>
+      </nav>
+
+      <div class="status-strip">
+        <div id="conn-pill" class="pill disconnected"><span class="dot"></span><span id="conn-text">Klavye Bekleniyor</span></div>
+        <div id="fw-pill" class="pill">FW —</div>
+        <div id="hz-pill" class="pill">0 Hz</div>
+        <div id="xbox-pill" class="pill preview"><span class="dot"></span><span id="xbox-text">Önizleme Modu</span></div>
+        <div id="midi-pill" class="pill preview"><span class="dot"></span><span id="midi-text">MIDI Hazır</span></div>
+      </div>
+    </header>
+
+    <div id="error-banner" class="banner err"></div>
+
+    <!-- TAB 1: XBOX 360 EMULATOR -->
+    <div id="pane-emu" class="tab-pane active">
+      <div id="vigem-banner" class="banner warn">
+        <div>
+          <strong>Sanal Xbox Sürücüsü (ViGEmBus) Kurulu Değil — Şu An Canlı Önizleme Modu Aktif.</strong>
+          <div id="vigem-detail" style="font-size:12px; opacity:0.9;">
+            Tüm tuş atamalarını ve analog joystick/trigger tepkilerini hemen test edebilirsiniz. Oyunların (Forza, Steam, GTA vb.) sanal Xbox 360 kontrolcüyü görmesi için ViGEmBus sürücüsünü kurun (UAC yönetici onayı gerekir).
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-install-vigem" class="btn primary" type="button">ViGEmBus Sürücüsünü Kur (UAC)</button>
+          <button id="btn-reconnect-vigem" class="btn" type="button">Yeniden Bağlan</button>
+        </div>
+      </div>
+
+      <div id="capture-banner" class="banner capture">
+        <span id="capture-text">Klavyeden atamak istediğiniz tuşa basın... (İptal: Esc)</span>
+        <button id="btn-cancel-capture" class="btn sm" type="button">İptal (Esc)</button>
+      </div>
+
+      <section class="card emu-toolbar">
+        <div class="toggle-group">
+          <label class="switch-label">
+            <input id="chk-emu-enabled" type="checkbox" checked />
+            <span class="switch-track"></span>
+            <span>Emülatör Aktif</span>
+          </label>
+          <label class="switch-label">
+            <input id="chk-low-latency" type="checkbox" />
+            <span class="switch-track"></span>
+            <span>Düşük Gecikme (~300 Hz)</span>
+          </label>
+          <label class="switch-label" title="Oyun içinde klavye ve gamepad çakışmasını önler. F12 ile her yerden açıp kapatabilirsiniz.">
+            <input id="chk-suppress" type="checkbox" />
+            <span class="switch-track"></span>
+            <span>Atanan Tuşları Engelle (F12)</span>
+          </label>
+        </div>
+
+        <div class="profile-bar">
+          <select id="profile-select" aria-label="Profil Seç"></select>
+          <button id="btn-prof-new" class="btn sm" type="button">+ Yeni</button>
+          <button id="btn-prof-dup" class="btn sm" type="button">Kopyala</button>
+          <button id="btn-prof-del" class="btn sm danger" type="button">Sil</button>
+          <button id="btn-prof-export" class="btn sm" type="button">JSON Dışa Aktar</button>
+          <button id="btn-prof-import" class="btn sm" type="button">İçe Aktar</button>
+          <input id="file-prof-import" type="file" accept=".json,application/json" style="display:none;" />
+        </div>
+      </section>
+
+      <section class="emu-grid">
+        <!-- LEFT COLUMN: 25 BINDINGS -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Xbox 360 Tuş Atamaları (25 Kontrol)</div>
+            <div class="card-hint">Tuşa Bas veya seç</div>
+          </div>
+          <div id="bindings-list" class="bindings-scroll"></div>
+        </div>
+
+        <!-- CENTER COLUMN: LIVE SVG + RADARS + TRIGGERS -->
+        <div class="card pad-center">
+          <div class="card-head" style="margin-bottom:0;">
+            <div class="card-title">Canlı Xbox 360 Kontrolcü</div>
+            <div id="active-prof-desc" class="card-hint">—</div>
+          </div>
+
+          <div class="pad-svg-wrap">
+            <svg id="xbox-svg" viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg">
+              <!-- Triggers & Bumpers -->
+              <g id="svg-LT" class="svg-ctl" data-ctrl="LT" data-subtab="left_trigger">
+                <rect x="78" y="14" width="76" height="26" rx="8" fill="#182238" stroke="#475569" stroke-width="1.5"/>
+                <text x="116" y="31" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">LT</text>
+              </g>
+              <g id="svg-RT" class="svg-ctl" data-ctrl="RT" data-subtab="right_trigger">
+                <rect x="366" y="14" width="76" height="26" rx="8" fill="#182238" stroke="#475569" stroke-width="1.5"/>
+                <text x="404" y="31" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">RT</text>
+              </g>
+              <g id="svg-LB" class="svg-ctl" data-ctrl="LB" data-subtab="digital">
+                <rect x="72" y="46" width="90" height="24" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                <text x="117" y="62" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">LB</text>
+              </g>
+              <g id="svg-RB" class="svg-ctl" data-ctrl="RB" data-subtab="digital">
+                <rect x="358" y="46" width="90" height="24" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                <text x="403" y="62" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">RB</text>
+              </g>
+
+              <!-- Controller Body Shell -->
+              <path d="M98,74 C150,62 370,62 422,74 C462,84 488,155 486,232 C484,284 452,315 416,304 C382,294 358,242 325,242 L195,242 C162,242 138,294 104,304 C68,315 36,284 34,232 C32,155 58,84 98,74 Z"
+                    fill="#121a2d" stroke="#334155" stroke-width="2.5"/>
+
+              <!-- Guide / Back / Start -->
+              <g id="svg-BACK" class="svg-ctl" data-ctrl="BACK" data-subtab="digital">
+                <rect x="194" y="138" width="28" height="16" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+                <text x="208" y="167" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="700">BACK</text>
+              </g>
+              <g id="svg-GUIDE" class="svg-ctl" data-ctrl="GUIDE" data-subtab="digital">
+                <circle cx="260" cy="142" r="20" fill="#182238" stroke="#22c55e" stroke-width="2"/>
+                <text x="260" y="147" text-anchor="middle" fill="#22c55e" font-size="14" font-weight="800">X</text>
+              </g>
+              <g id="svg-START" class="svg-ctl" data-ctrl="START" data-subtab="digital">
+                <rect x="298" y="138" width="28" height="16" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+                <text x="312" y="167" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="700">START</text>
+              </g>
+
+              <!-- Left Stick Well & Movable Cap -->
+              <circle cx="132" cy="148" r="36" fill="#090e1a" stroke="#334155" stroke-width="2" class="svg-ctl" data-subtab="left_stick"/>
+              <g id="svg-LS-group" class="svg-ctl" data-ctrl="LS_CLICK" data-subtab="left_stick">
+                <circle id="svg-LS-cap" cx="132" cy="148" r="22" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                <text id="svg-LS-txt" x="132" y="152" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">LS</text>
+              </g>
+
+              <!-- D-Pad -->
+              <circle cx="188" cy="208" r="32" fill="#090e1a" stroke="#334155" stroke-width="1.5"/>
+              <g id="svg-DPAD_UP" class="svg-ctl" data-ctrl="DPAD_UP" data-subtab="digital">
+                <rect x="179" y="180" width="18" height="20" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+              </g>
+              <g id="svg-DPAD_DOWN" class="svg-ctl" data-ctrl="DPAD_DOWN" data-subtab="digital">
+                <rect x="179" y="216" width="18" height="20" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+              </g>
+              <g id="svg-DPAD_LEFT" class="svg-ctl" data-ctrl="DPAD_LEFT" data-subtab="digital">
+                <rect x="160" y="199" width="20" height="18" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+              </g>
+              <g id="svg-DPAD_RIGHT" class="svg-ctl" data-ctrl="DPAD_RIGHT" data-subtab="digital">
+                <rect x="196" y="199" width="20" height="18" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+              </g>
+              <rect x="179" y="199" width="18" height="18" fill="#1e293b"/>
+
+              <!-- Right Stick Well & Movable Cap -->
+              <circle cx="332" cy="208" r="36" fill="#090e1a" stroke="#334155" stroke-width="2" class="svg-ctl" data-subtab="right_stick"/>
+              <g id="svg-RS-group" class="svg-ctl" data-ctrl="RS_CLICK" data-subtab="right_stick">
+                <circle id="svg-RS-cap" cx="332" cy="208" r="22" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                <text id="svg-RS-txt" x="332" y="212" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">RS</text>
+              </g>
+
+              <!-- ABXY Buttons -->
+              <g id="svg-Y" class="svg-ctl" data-ctrl="Y" data-subtab="digital">
+                <circle cx="388" cy="116" r="15" fill="#182238" stroke="#eab308" stroke-width="2"/>
+                <text x="388" y="121" text-anchor="middle" fill="#fde047" font-size="13" font-weight="800">Y</text>
+              </g>
+              <g id="svg-B" class="svg-ctl" data-ctrl="B" data-subtab="digital">
+                <circle cx="420" cy="146" r="15" fill="#182238" stroke="#ef4444" stroke-width="2"/>
+                <text x="420" y="151" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="800">B</text>
+              </g>
+              <g id="svg-A" class="svg-ctl" data-ctrl="A" data-subtab="digital">
+                <circle cx="388" cy="176" r="15" fill="#182238" stroke="#22c55e" stroke-width="2"/>
+                <text x="388" y="181" text-anchor="middle" fill="#86efac" font-size="13" font-weight="800">A</text>
+              </g>
+              <g id="svg-X" class="svg-ctl" data-ctrl="X" data-subtab="digital">
+                <circle cx="356" cy="146" r="15" fill="#182238" stroke="#3b82f6" stroke-width="2"/>
+                <text x="356" y="151" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="800">X</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="triggers-row">
+            <div class="trig-box">
+              <div class="trig-head"><span>Sol Tetik (LT)</span><span id="lt-val">0 / 255 (%0)</span></div>
+              <div class="trig-bar"><div id="lt-fill" class="trig-fill"></div></div>
+            </div>
+            <div class="trig-box">
+              <div class="trig-head"><span>Sağ Tetik (RT)</span><span id="rt-val">0 / 255 (%0)</span></div>
+              <div class="trig-bar"><div id="rt-fill" class="trig-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="radars-row">
+            <div class="radar-box">
+              <div style="font-weight:700; font-size:12px;">Sol Analog (LS)</div>
+              <canvas id="ls-radar" class="radar-canvas" width="156" height="156"></canvas>
+              <div id="ls-coords" class="radar-coords">LX: 0 · LY: 0</div>
+            </div>
+            <div class="radar-box">
+              <div style="font-weight:700; font-size:12px;">Sağ Analog (RS)</div>
+              <canvas id="rs-radar" class="radar-canvas" width="156" height="156"></canvas>
+              <div id="rs-coords" class="radar-coords">RX: 0 · RY: 0</div>
+            </div>
+          </div>
+
+          <div class="rumble-row">
+            <div class="trig-box">
+              <div class="trig-head"><span>Titreşim (Sol / Büyük Motor)</span><span id="rumble-l-val">0</span></div>
+              <div class="trig-bar"><div id="rumble-l-fill" class="trig-fill" style="background:var(--amber);"></div></div>
+            </div>
+            <div class="trig-box">
+              <div class="trig-head"><span>Titreşim (Sağ / Küçük Motor)</span><span id="rumble-r-val">0</span></div>
+              <div class="trig-bar"><div id="rumble-r-fill" class="trig-fill" style="background:var(--rose);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: x360ce CURVE & SENSITIVITY -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Eğri &amp; Hassasiyet Ayarları</div>
+            <div id="save-pill" class="card-hint">Otomatik kayıt</div>
+          </div>
+
+          <div class="sub-tabs" id="sub-tabs">
+            <button class="sub-tab active" data-sub="left_stick" type="button">Sol Stick</button>
+            <button class="sub-tab" data-sub="right_stick" type="button">Sağ Stick</button>
+            <button class="sub-tab" data-sub="left_trigger" type="button">Sol Tetik</button>
+            <button class="sub-tab" data-sub="right_trigger" type="button">Sağ Tetik</button>
+            <button class="sub-tab" data-sub="digital" type="button">Dijital Tuşlar</button>
+          </div>
+
+          <div id="axis-editor">
+            <canvas id="curve-canvas" width="370" height="215"></canvas>
+
+            <div class="preset-row" id="preset-row">
+              <button class="preset-btn" data-preset="linear" type="button">Doğrusal</button>
+              <button class="preset-btn" data-preset="smooth" type="button">Yarış / Yumuşak</button>
+              <button class="preset-btn" data-preset="aggressive" type="button">Agresif</button>
+              <button class="preset-btn" data-preset="scurve" type="button">S-Eğrisi</button>
+              <button class="preset-btn" data-preset="custom" type="button">Özel (Sürükle)</button>
+            </div>
+
+            <div class="slider-list">
+              <div class="slider-row">
+                <div class="slider-top"><span>Ölü Bölge (Deadzone)</span><span id="val-dz">0.15 mm</span></div>
+                <input id="rng-dz" type="range" min="0" max="2.5" step="0.02" value="0.15" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span>Tam Basım (Saturation)</span><span id="val-sat">3.40 mm</span></div>
+                <input id="rng-sat" type="range" min="0.5" max="3.6" step="0.02" value="3.40" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span>Anti-Deadzone (Başlangıç İtişi)</span><span id="val-adz">%0</span></div>
+                <input id="rng-adz" type="range" min="0" max="0.6" step="0.01" value="0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span>Maksimum Çıkış Ölçeği</span><span id="val-omax">%100</span></div>
+                <input id="rng-omax" type="range" min="0.2" max="1" step="0.01" value="1" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span>Gamma (Hassasiyet Eğrisi)</span><span id="val-gamma">1.00</span></div>
+                <input id="rng-gamma" type="range" min="0.3" max="3" step="0.05" value="1" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span>Yumuşatma (Smoothing)</span><span id="val-smooth">%0</span></div>
+                <input id="rng-smooth" type="range" min="0" max="0.9" step="0.02" value="0" />
+              </div>
+            </div>
+
+            <div id="stick-only-opts">
+              <div class="slider-row" style="margin-top:9px;">
+                <div class="slider-top"><span>SOCD Modu (Zıt Yön Önceliği)</span><span style="color:var(--text-2);">Stick</span></div>
+                <select id="sel-socd" style="width:100%;">
+                  <option value="difference">Analog Fark (Sağ - Sol)</option>
+                  <option value="last">Son Basılan Öncelikli</option>
+                  <option value="max">Daha Derin Basılan Öncelikli</option>
+                  <option value="neutral">Nötr (İkisi Basılıysa 0)</option>
+                </select>
+              </div>
+              <div class="stick-opts">
+                <label class="check-box"><input id="chk-circ" type="checkbox" checked /><span>Dairesel Sınır (Clamp)</span></label>
+                <label class="check-box"><input id="chk-invx" type="checkbox" /><span>X Eksenini Ters Çevir</span></label>
+                <label class="check-box"><input id="chk-invy" type="checkbox" /><span>Y Eksenini Ters Çevir</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div id="digital-editor" style="display:none;">
+            <div class="slider-list">
+              <div class="slider-row">
+                <div class="slider-top"><span>Genel Tetikleme Noktası (Actuation)</span><span id="val-act">1.20 mm</span></div>
+                <input id="rng-act" type="range" min="0.1" max="3.4" step="0.05" value="1.2" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span>Bırakma Histerezisi (Titreşim Önleme)</span><span id="val-hyst">0.15 mm</span></div>
+                <input id="rng-hyst" type="range" min="0" max="0.8" step="0.02" value="0.15" />
+              </div>
+            </div>
+            <div class="bind-group-title" style="margin-top:12px;">Buton Bazlı Özel Tetikleme (Opsiyonel)</div>
+            <div id="per-btn-table" class="per-btn-table"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: MIDI CONTROLLER & SYNTH -->
+    <div id="pane-midi" class="tab-pane">
+      <div id="loopmidi-banner" class="banner warn">
+        <div>
+          <strong>DAW Sanal MIDI Portu (loopMIDI) Bulunamadı — Yerleşik Synth &amp; Microsoft GS Wavetable Hazır.</strong>
+          <div style="font-size:12px; opacity:0.9;">
+            FL Studio, Ableton Live, Reaper veya Cubase gibi müzik uygulamalarına canlı MIDI göndermek için ücretsiz loopMIDI sürücüsünü kurup bir sanal port açabilirsiniz. Tarayıcı içi Synth ise kurulum gerektirmeden hemen ses verir.
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-install-loopmidi" class="btn primary" type="button">loopMIDI Kur (DAW)</button>
+          <button id="btn-refresh-midi-ports" class="btn" type="button">Portları Yenile</button>
+        </div>
+      </div>
+
+      <section class="card emu-toolbar">
+        <div class="toggle-group">
+          <label class="switch-label">
+            <input id="chk-midi-enabled" type="checkbox" />
+            <span class="switch-track"></span>
+            <span>MIDI Aktif</span>
+          </label>
+          <label class="switch-label">
+            <input id="chk-web-synth" type="checkbox" checked />
+            <span class="switch-track"></span>
+            <span>Tarayıcı Synth (WebAudio)</span>
+          </label>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; color:var(--text-2); font-weight:600;">Çıkış:</span>
+            <select id="midi-port-select" style="min-width:210px;"></select>
+            <button id="btn-midi-port-refresh" class="btn sm" type="button" title="Portları Yenile">↻</button>
+          </div>
+        </div>
+
+        <div class="profile-bar">
+          <button class="btn sm midi-preset-btn" data-preset="piano_2oct" type="button">Piyano 2 Oktav</button>
+          <button class="btn sm midi-preset-btn" data-preset="gm_drums" type="button">GM Davul (Ch 10)</button>
+          <button class="btn sm midi-preset-btn" data-preset="cc_mixer" type="button">CC Mikser</button>
+          <button id="btn-midi-panic" class="btn sm danger" type="button">Panik (Sustur)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">Ekspresif Piyano Sahnesi (Velocity + Polyphonic Aftertouch + Pitch Bend + Analog CC)</div>
+          <div id="midi-preset-desc" class="card-hint">Tuşa ne kadar hızlı basarsanız Velocity o kadar yüksek olur; basılı tutup bastırdıkça Aftertouch yükselir.</div>
+        </div>
+        <div class="midi-stage">
+          <div class="piano-wrap">
+            <div id="piano-keys" class="piano-keys"></div>
+          </div>
+          <div class="midi-wheels-faders">
+            <div class="pb-col">
+              <div style="font-size:11px; font-weight:700; color:var(--text-1);">Pitch</div>
+              <div class="pb-track">
+                <div class="pb-center-line"></div>
+                <div id="pb-thumb" class="pb-thumb"></div>
+              </div>
+              <div id="pb-val" style="font-size:10.5px; color:var(--cyan); font-variant-numeric:tabular-nums;">0</div>
+            </div>
+            <div id="cc-faders-grid" class="cc-faders-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="midi-lower-grid">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">MIDI İfade &amp; Atama Ayarları</div>
+            <div id="midi-save-pill" class="card-hint">Otomatik kayıt</div>
+          </div>
+
+          <div class="midi-param-grid">
+            <div class="midi-field">
+              <label>Oktav Kaydırma</label>
+              <select id="midi-octave">
+                <option value="-2">-2 Oktav</option>
+                <option value="-1">-1 Oktav</option>
+                <option value="0">0 (Normal)</option>
+                <option value="1">+1 Oktav</option>
+                <option value="2">+2 Oktav</option>
+              </select>
+            </div>
+            <div class="midi-field">
+              <label>Transpoze (Yarım Ton)</label>
+              <input id="midi-transpose" type="number" min="-12" max="12" value="0" />
+            </div>
+            <div class="midi-field">
+              <label>MIDI Kanalı</label>
+              <select id="midi-channel"></select>
+            </div>
+            <div class="midi-field">
+              <label>GM Enstrüman</label>
+              <select id="midi-program"></select>
+            </div>
+          </div>
+
+          <div class="slider-list">
+            <div class="slider-row">
+              <div class="slider-top"><span>Nota Tetikleme (Actuation)</span><span id="mval-act">1.60 mm</span></div>
+              <input id="mrng-act" type="range" min="0.2" max="3.4" step="0.05" value="1.6" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>Nota Bırakma (Release)</span><span id="mval-rel">1.25 mm</span></div>
+              <input id="mrng-rel" type="range" min="0.1" max="3.2" step="0.05" value="1.25" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>Velocity Hassasiyeti (Tuş Hızı Çarpanı)</span><span id="mval-vsens">1.00×</span></div>
+              <input id="mrng-vsens" type="range" min="0.3" max="2.5" step="0.05" value="1.0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>Aftertouch Başlangıç Derinliği</span><span id="mval-atstart">1.80 mm</span></div>
+              <input id="mrng-atstart" type="range" min="0.5" max="3.3" step="0.05" value="1.8" />
+            </div>
+          </div>
+
+          <div class="midi-param-grid" style="grid-template-columns:1fr 1fr; margin-top:9px;">
+            <div class="midi-field">
+              <label>Velocity Eğrisi</label>
+              <select id="midi-vcurve">
+                <option value="linear">Doğrusal (Dinamik)</option>
+                <option value="soft">Yumuşak (Düşükte Hassas)</option>
+                <option value="hard">Sert (Güçlü Vuruş)</option>
+                <option value="fixed">Sabit Velocity (100)</option>
+              </select>
+            </div>
+            <div class="midi-field">
+              <label>Aftertouch (Basınç) Modu</label>
+              <select id="midi-atmode">
+                <option value="poly">Polyphonic Aftertouch (Tuş Bazlı)</option>
+                <option value="channel">Channel Pressure (Kanal)</option>
+                <option value="both">İkisi Birden</option>
+                <option value="off">Kapalı</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="midi-param-grid" style="grid-template-columns:1fr 1fr; margin-top:4px;">
+            <div class="midi-field">
+              <label>Pitch Bend Aşağı Tuşu</label>
+              <select id="midi-pb-down"></select>
+            </div>
+            <div class="midi-field">
+              <label>Pitch Bend Yukarı Tuşu</label>
+              <select id="midi-pb-up"></select>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px;">
+            <div class="bind-group-title" style="margin:0;">Analog MIDI CC Atamaları</div>
+            <button id="btn-add-cc" class="btn sm" type="button">+ CC Ekle</button>
+          </div>
+          <div id="midi-cc-list" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Canlı MIDI Olay Monitörü</div>
+            <button id="btn-clear-midi-log" class="btn sm" type="button">Temizle</button>
+          </div>
+          <div id="midi-log" class="midi-log">
+            <div style="color:var(--text-2); text-align:center; padding:18px;">MIDI olaylarını görmek için yukarıdan "MIDI Aktif" anahtarını açıp klavyeye basın.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: 75% KEYBOARD SENSOR MONITOR -->
+    <div id="pane-kb" class="tab-pane">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">75% Manyetik Klavye Haritası (85 Tuş)</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div class="nav-tabs" style="padding:2px;">
+              <button id="mode-mm" class="nav-tab active" style="padding:4px 10px; font-size:11.5px;" type="button">Basım (mm)</button>
+              <button id="mode-hall" class="nav-tab" style="padding:4px 10px; font-size:11.5px;" type="button">Ham Hall (Δ)</button>
+            </div>
+            <button id="reset-btn" class="btn sm" type="button">Peak &amp; Baseline Sıfırla</button>
+          </div>
+        </div>
+        <div class="kb-shell">
+          <div id="kb-stage" class="kb-stage"></div>
+        </div>
+      </section>
+
+      <section class="grid-bottom">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Gerçek Zamanlı Analog Osiloskop</div>
+            <div class="card-hint">Seçili tuş + en derin basılı 4 tuş (0.00 – 3.60 mm)</div>
+          </div>
+          <canvas id="scope"></canvas>
+          <div id="scope-legend" class="legend"></div>
+        </div>
+
+        <div class="side-stack">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Seçili Tuş Detayı</div>
+              <div id="sel-meta" class="card-hint">Matris #14</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div>
+                <span id="sel-cap" style="font-size:20px; font-weight:800; color:var(--cyan);">W</span>
+                <span id="sel-hid" style="font-size:11.5px; color:var(--text-2); margin-left:8px;">HID Usage: 26</span>
+              </div>
+              <div style="text-align:right;">
+                <div id="sel-mm" style="font-size:22px; font-weight:800;">0.00 mm</div>
+                <div id="sel-pct" style="font-size:11px; color:var(--text-2);">%0.0 derinlik</div>
+              </div>
+            </div>
+            <div class="trig-bar"><div id="sel-meter" class="trig-fill"></div></div>
+            <div class="stats-grid">
+              <div class="stat-box"><div class="stat-k">Peak</div><div id="sel-peak" class="stat-v">0.00 mm</div></div>
+              <div class="stat-box"><div class="stat-k">Ham Hall ADC</div><div id="sel-hall" class="stat-v">—</div></div>
+              <div class="stat-box"><div class="stat-k">Baseline / Δ</div><div id="sel-delta" class="stat-v">—</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Anlık Basılı Tuşlar</div>
+              <div class="card-hint">&gt; 0.02 mm</div>
+            </div>
+            <div id="active-list" class="active-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">Harici API</div><div class="card-hint">CORS Açık</div></div>
+            <div><code>GET /api/state</code> · <code>SSE /api/stream</code> · <code>GET /api/gamepad/config</code></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MAX_MM = 3.6;
+      const HISTORY_LEN = 220;
+      const TRACE_COLORS = ["#22d3ee", "#34d399", "#fbbf24", "#fb7185", "#a78bfa"];
+
+      // Global elements
+      const tabBtnEmu = document.getElementById("tab-btn-emu");
+      const tabBtnMidi = document.getElementById("tab-btn-midi");
+      const tabBtnKb = document.getElementById("tab-btn-kb");
+      const paneEmu = document.getElementById("pane-emu");
+      const paneMidi = document.getElementById("pane-midi");
+      const paneKb = document.getElementById("pane-kb");
+
+      const connPill = document.getElementById("conn-pill");
+      const connText = document.getElementById("conn-text");
+      const fwPill = document.getElementById("fw-pill");
+      const hzPill = document.getElementById("hz-pill");
+      const xboxPill = document.getElementById("xbox-pill");
+      const xboxText = document.getElementById("xbox-text");
+      const midiPill = document.getElementById("midi-pill");
+      const midiText = document.getElementById("midi-text");
+      const errorBanner = document.getElementById("error-banner");
+      const vigemBanner = document.getElementById("vigem-banner");
+      const vigemDetail = document.getElementById("vigem-detail");
+      const captureBanner = document.getElementById("capture-banner");
+      const captureText = document.getElementById("capture-text");
+
+      // Emulator toolbar
+      const chkEmuEnabled = document.getElementById("chk-emu-enabled");
+      const chkLowLatency = document.getElementById("chk-low-latency");
+      const chkSuppress = document.getElementById("chk-suppress");
+      const profileSelect = document.getElementById("profile-select");
+      const activeProfDesc = document.getElementById("active-prof-desc");
+      const savePill = document.getElementById("save-pill");
+
+      // Bindings & visualizers
+      const bindingsListEl = document.getElementById("bindings-list");
+      const lsRadar = document.getElementById("ls-radar");
+      const rsRadar = document.getElementById("rs-radar");
+      const lsCoords = document.getElementById("ls-coords");
+      const rsCoords = document.getElementById("rs-coords");
+      const ltVal = document.getElementById("lt-val");
+      const rtVal = document.getElementById("rt-val");
+      const ltFill = document.getElementById("lt-fill");
+      const rtFill = document.getElementById("rt-fill");
+      const rumbleLVal = document.getElementById("rumble-l-val");
+      const rumbleRVal = document.getElementById("rumble-r-val");
+      const rumbleLFill = document.getElementById("rumble-l-fill");
+      const rumbleRFill = document.getElementById("rumble-r-fill");
+
+      // Right column curve & sliders
+      const subTabsEl = document.getElementById("sub-tabs");
+      const axisEditorEl = document.getElementById("axis-editor");
+      const digitalEditorEl = document.getElementById("digital-editor");
+      const curveCanvas = document.getElementById("curve-canvas");
+      const presetRowEl = document.getElementById("preset-row");
+
+      const rngDz = document.getElementById("rng-dz");
+      const rngSat = document.getElementById("rng-sat");
+      const rngAdz = document.getElementById("rng-adz");
+      const rngOmax = document.getElementById("rng-omax");
+      const rngGamma = document.getElementById("rng-gamma");
+      const rngSmooth = document.getElementById("rng-smooth");
+      const selSocd = document.getElementById("sel-socd");
+      const chkCirc = document.getElementById("chk-circ");
+      const chkInvX = document.getElementById("chk-invx");
+      const chkInvY = document.getElementById("chk-invy");
+      const stickOnlyOpts = document.getElementById("stick-only-opts");
+      const rngAct = document.getElementById("rng-act");
+      const rngHyst = document.getElementById("rng-hyst");
+      const perBtnTable = document.getElementById("per-btn-table");
+
+      // Tab 2 elements
+      const kbStage = document.getElementById("kb-stage");
+      const modeMmBtn = document.getElementById("mode-mm");
+      const modeHallBtn = document.getElementById("mode-hall");
+      const resetBtn = document.getElementById("reset-btn");
+      const activeListEl = document.getElementById("active-list");
+      const scopeCanvas = document.getElementById("scope");
+      const scopeLegend = document.getElementById("scope-legend");
+      const selCap = document.getElementById("sel-cap");
+      const selHid = document.getElementById("sel-hid");
+      const selMeta = document.getElementById("sel-meta");
+      const selMm = document.getElementById("sel-mm");
+      const selPct = document.getElementById("sel-pct");
+      const selMeter = document.getElementById("sel-meter");
+      const selPeak = document.getElementById("sel-peak");
+      const selHall = document.getElementById("sel-hall");
+      const selDelta = document.getElementById("sel-delta");
+
+      // State
+      let activeMainTab = "emu";
+      let activeSubTab = "left_stick";
+      let kbMode = "mm";
+      let selectedKeyIdx = 14;
+      let layoutKeys = [];
+      let magneticKeys = [];
+      let keyByIndex = new Map();
+      let keyEls = new Map();
+      let historyMap = new Map();
+      let latestState = null;
+
+      let gpConfig = null; // {controls, active_profile_id, profiles, enabled, low_latency, suppress_keys, vigem}
+      let activeProfile = null;
+      let capturingCtrlId = null;
+      let captureWaitRelease = false;
+      let saveTimer = null;
+      let draggingPointIdx = -1;
+
+      const bindRowMap = new Map(); // ctrlId -> {row, sel, meter}
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function switchMainTab(tab) {
+        activeMainTab = tab;
+        tabBtnEmu.classList.toggle("active", tab === "emu");
+        tabBtnMidi.classList.toggle("active", tab === "midi");
+        tabBtnKb.classList.toggle("active", tab === "kb");
+        paneEmu.classList.toggle("active", tab === "emu");
+        paneMidi.classList.toggle("active", tab === "midi");
+        paneKb.classList.toggle("active", tab === "kb");
+      }
+
+      tabBtnEmu.addEventListener("click", () => switchMainTab("emu"));
+      tabBtnMidi.addEventListener("click", () => switchMainTab("midi"));
+      tabBtnKb.addEventListener("click", () => switchMainTab("kb"));
+      tabBtnKb.addEventListener("click", () => switchMainTab("kb"));
+
+      function switchSubTab(sub) {
+        activeSubTab = sub;
+        for (const b of subTabsEl.querySelectorAll(".sub-tab")) {
+          b.classList.toggle("active", b.dataset.sub === sub);
+        }
+        const isDig = sub === "digital";
+        axisEditorEl.style.display = isDig ? "none" : "block";
+        digitalEditorEl.style.display = isDig ? "block" : "none";
+        syncEditorFromProfile();
+      }
+
+      subTabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".sub-tab");
+        if (btn) switchSubTab(btn.dataset.sub);
+      });
+
+      // --- API Helpers ---
+      async function apiPost(url, payload) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload || {}),
+        });
+        return res.json();
+      }
+
+      function scheduleProfileSave() {
+        if (!activeProfile) return;
+        savePill.textContent = "Kaydediliyor...";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+          try {
+            const res = await fetch("/api/gamepad/profile", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(activeProfile),
+            });
+            gpConfig = await res.json();
+            activeProfile = gpConfig.profiles.find((p) => p.id === gpConfig.active_profile_id) || gpConfig.profiles[0];
+            savePill.textContent = "Kaydedildi";
+          } catch (err) {
+            savePill.textContent = "Kayıt hatası";
+          }
+        }, 120);
+      }
+
+      // --- Toolbar Events ---
+      chkEmuEnabled.addEventListener("change", async () => {
+        gpConfig = await apiPost("/api/gamepad/settings", { enabled: chkEmuEnabled.checked });
+      });
+
+      chkLowLatency.addEventListener("change", async () => {
+        gpConfig = await apiPost("/api/gamepad/settings", { low_latency: chkLowLatency.checked });
+      });
+
+      chkSuppress.addEventListener("change", async () => {
+        gpConfig = await apiPost("/api/gamepad/settings", { suppress_keys: chkSuppress.checked });
+      });
+
+      profileSelect.addEventListener("change", async () => {
+        gpConfig = await apiPost("/api/gamepad/profile/switch", { id: profileSelect.value });
+        syncAllFromConfig();
+      });
+
+      document.getElementById("btn-prof-new").addEventListener("click", async () => {
+        const name = window.prompt("Yeni profil adı:", "Özel Profil");
+        if (!name) return;
+        gpConfig = await apiPost("/api/gamepad/profile/create", { name });
+        syncAllFromConfig();
+      });
+
+      document.getElementById("btn-prof-dup").addEventListener("click", async () => {
+        if (!activeProfile) return;
+        const name = window.prompt("Kopya profil adı:", activeProfile.name + " (Kopya)");
+        if (!name) return;
+        gpConfig = await apiPost("/api/gamepad/profile/create", { name, clone_from_id: activeProfile.id });
+        syncAllFromConfig();
+      });
+
+      document.getElementById("btn-prof-del").addEventListener("click", async () => {
+        if (!activeProfile || !gpConfig || gpConfig.profiles.length <= 1) {
+          window.alert("Son kalan profil silinemez.");
+          return;
+        }
+        if (!window.confirm('"' + activeProfile.name + '" profilini silmek istiyor musunuz?')) return;
+        gpConfig = await apiPost("/api/gamepad/profile/delete", { id: activeProfile.id });
+        syncAllFromConfig();
+      });
+
+      document.getElementById("btn-prof-export").addEventListener("click", () => {
+        if (!activeProfile) return;
+        const blob = new Blob([JSON.stringify(activeProfile, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (activeProfile.id || "zenith-profile") + ".json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      const fileImport = document.getElementById("file-prof-import");
+      document.getElementById("btn-prof-import").addEventListener("click", () => fileImport.click());
+      fileImport.addEventListener("change", async () => {
+        const file = fileImport.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          gpConfig = await apiPost("/api/gamepad/profile/import", { profile: parsed });
+          syncAllFromConfig();
+        } catch (err) {
+          window.alert("Geçersiz profil JSON dosyası: " + err.message);
+        }
+        fileImport.value = "";
+      });
+
+      document.getElementById("btn-install-vigem").addEventListener("click", async () => {
+        await apiPost("/api/gamepad/install-vigem", {});
+        vigemDetail.textContent = "Windows UAC onay penceresi açıldı. Kurulum bittikten sonra sağdaki 'Yeniden Bağlan' butonuna tıklayın.";
+      });
+
+      document.getElementById("btn-reconnect-vigem").addEventListener("click", async () => {
+        gpConfig = await apiPost("/api/gamepad/reconnect-vigem", {});
+        updateVigemUI(gpConfig.vigem);
+      });
+
+      // --- Key Capture ---
+      function startCapture(ctrlId) {
+        capturingCtrlId = ctrlId;
+        captureWaitRelease = true;
+        const ctrl = (gpConfig.controls || []).find((c) => c.id === ctrlId);
+        captureText.textContent = (ctrl ? ctrl.label : ctrlId) + " için klavyenizde atamak istediğiniz tuşa basın... (İptal: Esc)";
+        captureBanner.classList.add("visible");
+        for (const [cid, item] of bindRowMap.entries()) {
+          item.row.classList.toggle("recording", cid === ctrlId);
+        }
+      }
+
+      function stopCapture() {
+        capturingCtrlId = null;
+        captureWaitRelease = false;
+        captureBanner.classList.remove("visible");
+        for (const item of bindRowMap.values()) {
+          item.row.classList.remove("recording");
+        }
+      }
+
+      document.getElementById("btn-cancel-capture").addEventListener("click", stopCapture);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && capturingCtrlId) {
+          e.preventDefault();
+          stopCapture();
+        }
+      });
+
+      // --- Build Bindings List ---
+      function buildBindingsList() {
+        if (!gpConfig || !activeProfile) return;
+        bindingsListEl.innerHTML = "";
+        bindRowMap.clear();
+
+        const groups = [
+          { id: "left_stick", title: "Sol Analog Stick (LS)" },
+          { id: "right_stick", title: "Sağ Analog Stick (RS)" },
+          { id: "triggers", title: "Analog Tetikler (LT / RT)" },
+          { id: "face_shoulders", title: "Aksiyon & Omuz Butonları" },
+          { id: "dpad_system", title: "D-Pad & Sistem" },
+        ];
+
+        const optsHtml = ['<option value="">— Atanmamış —</option>']
+          .concat(magneticKeys.map((k) => '<option value="' + k.index + '">' + escapeHtml(k.label) + " (#" + k.index + ")</option>"))
+          .join("");
+
+        for (const g of groups) {
+          const title = document.createElement("div");
+          title.className = "bind-group-title";
+          title.textContent = g.title;
+          bindingsListEl.appendChild(title);
+
+          const ctrls = gpConfig.controls.filter((c) => c.category === g.id);
+          for (const c of ctrls) {
+            const row = document.createElement("div");
+            row.className = "bind-row";
+            row.dataset.ctrl = c.id;
+
+            const tag = document.createElement("div");
+            tag.className = "ctrl-tag";
+            tag.textContent = c.short;
+            tag.title = c.label;
+            tag.addEventListener("click", () => {
+              if (c.category === "left_stick" && c.kind === "analog_axis") switchSubTab("left_stick");
+              else if (c.category === "right_stick" && c.kind === "analog_axis") switchSubTab("right_stick");
+              else if (c.id === "LT") switchSubTab("left_trigger");
+              else if (c.id === "RT") switchSubTab("right_trigger");
+              else switchSubTab("digital");
+            });
+
+            const sel = document.createElement("select");
+            sel.className = "bind-select";
+            sel.innerHTML = optsHtml;
+            const curVal = activeProfile.bindings[c.id];
+            sel.value = curVal !== null && curVal !== undefined ? String(curVal) : "";
+            sel.addEventListener("change", () => {
+              activeProfile.bindings[c.id] = sel.value === "" ? null : Number(sel.value);
+              scheduleProfileSave();
+            });
+
+            const meter = document.createElement("div");
+            meter.className = "mini-meter";
+            const fill = document.createElement("div");
+            meter.appendChild(fill);
+
+            const recBtn = document.createElement("button");
+            recBtn.className = "btn sm";
+            recBtn.type = "button";
+            recBtn.textContent = "Tuşa Bas";
+            recBtn.addEventListener("click", () => startCapture(c.id));
+
+            const clrBtn = document.createElement("button");
+            clrBtn.className = "btn sm danger";
+            clrBtn.type = "button";
+            clrBtn.textContent = "×";
+            clrBtn.title = "Temizle";
+            clrBtn.addEventListener("click", () => {
+              activeProfile.bindings[c.id] = null;
+              sel.value = "";
+              scheduleProfileSave();
+            });
+
+            row.appendChild(tag);
+            row.appendChild(sel);
+            row.appendChild(meter);
+            row.appendChild(recBtn);
+            row.appendChild(clrBtn);
+            bindingsListEl.appendChild(row);
+            bindRowMap.set(c.id, { row, sel, fill, ctrl: c });
+          }
+        }
+      }
+
+      // SVG Click-to-jump
+      document.getElementById("xbox-svg").addEventListener("click", (e) => {
+        const g = e.target.closest(".svg-ctl");
+        if (!g) return;
+        if (g.dataset.subtab) switchSubTab(g.dataset.subtab);
+        if (g.dataset.ctrl && bindRowMap.has(g.dataset.ctrl)) {
+          const item = bindRowMap.get(g.dataset.ctrl);
+          item.row.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      // --- Response Curve Math (mirrors gamepad_engine.py) ---
+      function evalCurveNorm(travelMm, cfg) {
+        const dz = Number(cfg.deadzone_mm || 0);
+        const sat = Number(cfg.saturation_mm || 3.4);
+        if (travelMm <= dz) return 0;
+        const u = Math.max(0, Math.min(1, (travelMm - dz) / Math.max(0.05, sat - dz)));
+        const gamma = Math.max(0.2, Math.min(4.0, Number(cfg.gamma || 1.0)));
+        const preset = cfg.curve_preset || "linear";
+        let y = u;
+        if (preset === "smooth") y = Math.pow(Math.pow(u, 1.7), gamma);
+        else if (preset === "aggressive") y = Math.pow(Math.pow(u, 0.6), gamma);
+        else if (preset === "scurve") y = Math.pow(u * u * (3 - 2 * u), gamma);
+        else if (preset === "custom") {
+          const pts = (cfg.curve_points || [[0, 0], [0.33, 0.33], [0.66, 0.66], [1, 1]]).slice().sort((a, b) => a[0] - b[0]);
+          for (let i = 0; i < pts.length - 1; i++) {
+            const [x0, y0] = pts[i];
+            const [x1, y1] = pts[i + 1];
+            if (u <= x1 || i === pts.length - 2) {
+              const t = x1 - x0 <= 1e-6 ? 1 : Math.max(0, Math.min(1, (u - x0) / (x1 - x0)));
+              y = y0 + t * (y1 - y0);
+              break;
+            }
+          }
+          y = Math.pow(Math.max(0, Math.min(1, y)), gamma);
+        } else {
+          y = Math.pow(u, gamma);
+        }
+        if (y <= 0) return 0;
+        const adz = Number(cfg.anti_deadzone || 0);
+        const omax = Math.max(adz, Number(cfg.output_max || 1));
+        return Math.max(0, Math.min(1, adz + y * (omax - adz)));
+      }
+
+      function getActiveAxisConfig() {
+        if (!activeProfile || activeSubTab === "digital") return null;
+        return activeProfile[activeSubTab];
+      }
+
+      function syncEditorFromProfile() {
+        if (!activeProfile) return;
+
+        if (activeSubTab === "digital") {
+          const d = activeProfile.digital;
+          rngAct.value = d.actuation_mm;
+          document.getElementById("val-act").textContent = Number(d.actuation_mm).toFixed(2) + " mm";
+          rngHyst.value = d.hysteresis_mm;
+          document.getElementById("val-hyst").textContent = Number(d.hysteresis_mm).toFixed(2) + " mm";
+
+          perBtnTable.innerHTML = "";
+          for (const c of gpConfig.controls.filter((x) => x.kind === "digital")) {
+            const row = document.createElement("div");
+            row.className = "per-btn-row";
+            const customVal = d.per_control_actuation[c.id];
+            const effective = customVal !== undefined ? customVal : d.actuation_mm;
+
+            const lbl = document.createElement("span");
+            lbl.textContent = c.short;
+            lbl.style.fontWeight = "700";
+
+            const rng = document.createElement("input");
+            rng.type = "range"; rng.min = "0.1"; rng.max = "3.4"; rng.step = "0.05";
+            rng.value = effective;
+
+            const valTxt = document.createElement("span");
+            valTxt.textContent = Number(effective).toFixed(2) + "mm";
+            valTxt.style.color = customVal !== undefined ? "var(--cyan)" : "var(--text-2)";
+
+            const rst = document.createElement("button");
+            rst.className = "btn sm";
+            rst.type = "button";
+            rst.textContent = "↺";
+            rst.title = "Genel ayara döndür";
+
+            rng.addEventListener("input", () => {
+              d.per_control_actuation[c.id] = Number(rng.value);
+              valTxt.textContent = Number(rng.value).toFixed(2) + "mm";
+              valTxt.style.color = "var(--cyan)";
+              scheduleProfileSave();
+            });
+            rst.addEventListener("click", () => {
+              delete d.per_control_actuation[c.id];
+              rng.value = d.actuation_mm;
+              valTxt.textContent = Number(d.actuation_mm).toFixed(2) + "mm";
+              valTxt.style.color = "var(--text-2)";
+              scheduleProfileSave();
+            });
+
+            row.append(lbl, rng, valTxt, rst);
+            perBtnTable.appendChild(row);
+          }
+          return;
+        }
+
+        const cfg = getActiveAxisConfig();
+        if (!cfg) return;
+        const isStick = activeSubTab === "left_stick" || activeSubTab === "right_stick";
+        stickOnlyOpts.style.display = isStick ? "block" : "none";
+
+        rngDz.value = cfg.deadzone_mm;
+        document.getElementById("val-dz").textContent = Number(cfg.deadzone_mm).toFixed(2) + " mm";
+        rngSat.value = cfg.saturation_mm;
+        document.getElementById("val-sat").textContent = Number(cfg.saturation_mm).toFixed(2) + " mm";
+        rngAdz.value = cfg.anti_deadzone;
+        document.getElementById("val-adz").textContent = "%" + Math.round(cfg.anti_deadzone * 100);
+        rngOmax.value = cfg.output_max;
+        document.getElementById("val-omax").textContent = "%" + Math.round(cfg.output_max * 100);
+        rngGamma.value = cfg.gamma;
+        document.getElementById("val-gamma").textContent = Number(cfg.gamma).toFixed(2);
+        rngSmooth.value = cfg.smoothing;
+        document.getElementById("val-smooth").textContent = "%" + Math.round(cfg.smoothing * 100);
+
+        for (const b of presetRowEl.querySelectorAll(".preset-btn")) {
+          b.classList.toggle("active", b.dataset.preset === cfg.curve_preset);
+        }
+
+        if (isStick) {
+          selSocd.value = cfg.socd || "difference";
+          chkCirc.checked = Boolean(cfg.circular_clamp);
+          chkInvX.checked = Boolean(cfg.invert_x);
+          chkInvY.checked = Boolean(cfg.invert_y);
+        }
+
+        drawCurveCanvas();
+      }
+
+      // Axis slider bindings
+      function bindAxisSlider(el, prop, fmt, displayId, extraFn) {
+        el.addEventListener("input", () => {
+          const cfg = getActiveAxisConfig();
+          if (!cfg) return;
+          cfg[prop] = Number(el.value);
+          if (extraFn) extraFn(cfg);
+          document.getElementById(displayId).textContent = fmt(cfg[prop]);
+          drawCurveCanvas();
+          scheduleProfileSave();
+        });
+      }
+
+      bindAxisSlider(rngDz, "deadzone_mm", (v) => Number(v).toFixed(2) + " mm", "val-dz", (cfg) => {
+        if (cfg.saturation_mm <= cfg.deadzone_mm + 0.05) {
+          cfg.saturation_mm = Math.min(3.6, Number((cfg.deadzone_mm + 0.06).toFixed(2)));
+          rngSat.value = cfg.saturation_mm;
+          document.getElementById("val-sat").textContent = cfg.saturation_mm.toFixed(2) + " mm";
+        }
+      });
+      bindAxisSlider(rngSat, "saturation_mm", (v) => Number(v).toFixed(2) + " mm", "val-sat", (cfg) => {
+        if (cfg.deadzone_mm >= cfg.saturation_mm - 0.05) {
+          cfg.deadzone_mm = Math.max(0, Number((cfg.saturation_mm - 0.06).toFixed(2)));
+          rngDz.value = cfg.deadzone_mm;
+          document.getElementById("val-dz").textContent = cfg.deadzone_mm.toFixed(2) + " mm";
+        }
+      });
+      bindAxisSlider(rngAdz, "anti_deadzone", (v) => "%" + Math.round(v * 100), "val-adz");
+      bindAxisSlider(rngOmax, "output_max", (v) => "%" + Math.round(v * 100), "val-omax");
+      bindAxisSlider(rngGamma, "gamma", (v) => Number(v).toFixed(2), "val-gamma");
+      bindAxisSlider(rngSmooth, "smoothing", (v) => "%" + Math.round(v * 100), "val-smooth");
+
+      presetRowEl.addEventListener("click", (e) => {
+        const b = e.target.closest(".preset-btn");
+        const cfg = getActiveAxisConfig();
+        if (!b || !cfg) return;
+        cfg.curve_preset = b.dataset.preset;
+        syncEditorFromProfile();
+        scheduleProfileSave();
+      });
+
+      selSocd.addEventListener("change", () => { const c = getActiveAxisConfig(); if (c) { c.socd = selSocd.value; scheduleProfileSave(); } });
+      chkCirc.addEventListener("change", () => { const c = getActiveAxisConfig(); if (c) { c.circular_clamp = chkCirc.checked; scheduleProfileSave(); } });
+      chkInvX.addEventListener("change", () => { const c = getActiveAxisConfig(); if (c) { c.invert_x = chkInvX.checked; scheduleProfileSave(); } });
+      chkInvY.addEventListener("change", () => { const c = getActiveAxisConfig(); if (c) { c.invert_y = chkInvY.checked; scheduleProfileSave(); } });
+
+      rngAct.addEventListener("input", () => {
+        if (!activeProfile) return;
+        activeProfile.digital.actuation_mm = Number(rngAct.value);
+        document.getElementById("val-act").textContent = Number(rngAct.value).toFixed(2) + " mm";
+        scheduleProfileSave();
+      });
+      rngHyst.addEventListener("input", () => {
+        if (!activeProfile) return;
+        activeProfile.digital.hysteresis_mm = Number(rngHyst.value);
+        document.getElementById("val-hyst").textContent = Number(rngHyst.value).toFixed(2) + " mm";
+        scheduleProfileSave();
+      });
+
+      // Curve Canvas Interaction (2 draggable custom control points)
+      function getCurvePlotRect() {
+        const w = curveCanvas.width;
+        const h = curveCanvas.height;
+        const padL = 36, padR = 14, padT = 14, padB = 24;
+        return { w, h, padL, padR, padT, padB, plotW: w - padL - padR, plotH: h - padT - padB };
+      }
+
+      curveCanvas.addEventListener("pointerdown", (e) => {
+        const cfg = getActiveAxisConfig();
+        if (!cfg) return;
+        const rect = curveCanvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * curveCanvas.width;
+        const cy = ((e.clientY - rect.top) / rect.height) * curveCanvas.height;
+        const pr = getCurvePlotRect();
+        const dz = Number(cfg.deadzone_mm || 0);
+        const sat = Number(cfg.saturation_mm || 3.4);
+        const pts = cfg.curve_points || [[0, 0], [0.33, 0.33], [0.66, 0.66], [1, 1]];
+
+        for (let i = 1; i <= 2; i++) {
+          const mmX = dz + pts[i][0] * Math.max(0.05, sat - dz);
+          const px = pr.padL + (mmX / MAX_MM) * pr.plotW;
+          const py = pr.padT + pr.plotH - pts[i][1] * pr.plotH;
+          if (Math.hypot(cx - px, cy - py) <= 16) {
+            draggingPointIdx = i;
+            curveCanvas.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+      });
+
+      curveCanvas.addEventListener("pointermove", (e) => {
+        if (draggingPointIdx < 1) return;
+        const cfg = getActiveAxisConfig();
+        if (!cfg) return;
+        const rect = curveCanvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * curveCanvas.width;
+        const cy = ((e.clientY - rect.top) / rect.height) * curveCanvas.height;
+        const pr = getCurvePlotRect();
+        const dz = Number(cfg.deadzone_mm || 0);
+        const sat = Number(cfg.saturation_mm || 3.4);
+
+        const mm = ((cx - pr.padL) / pr.plotW) * MAX_MM;
+        let ux = (mm - dz) / Math.max(0.05, sat - dz);
+        let uy = (pr.padT + pr.plotH - cy) / pr.plotH;
+        ux = Math.max(0.05, Math.min(0.95, ux));
+        uy = Math.max(0.0, Math.min(1.0, uy));
+
+        if (!cfg.curve_points || cfg.curve_points.length < 4) {
+          cfg.curve_points = [[0, 0], [0.33, 0.33], [0.66, 0.66], [1, 1]];
+        }
+        cfg.curve_points[draggingPointIdx] = [Number(ux.toFixed(3)), Number(uy.toFixed(3))];
+        cfg.curve_preset = "custom";
+        for (const b of presetRowEl.querySelectorAll(".preset-btn")) {
+          b.classList.toggle("active", b.dataset.preset === "custom");
+        }
+        drawCurveCanvas();
+      });
+
+      curveCanvas.addEventListener("pointerup", () => {
+        if (draggingPointIdx >= 1) {
+          draggingPointIdx = -1;
+          scheduleProfileSave();
+        }
+      });
+
+      function getLiveInputMmForSubTab() {
+        if (!latestState || !latestState.gamepad || !latestState.gamepad.report) return 0;
+        const ci = latestState.gamepad.report.control_inputs || {};
+        const map = {
+          left_stick: ["LS_UP", "LS_DOWN", "LS_LEFT", "LS_RIGHT"],
+          right_stick: ["RS_UP", "RS_DOWN", "RS_LEFT", "RS_RIGHT"],
+          left_trigger: ["LT"],
+          right_trigger: ["RT"],
+        }[activeSubTab] || [];
+        let maxMm = 0;
+        for (const cid of map) {
+          if (ci[cid] && ci[cid].mm > maxMm) maxMm = ci[cid].mm;
+        }
+        return maxMm;
+      }
+
+      function drawCurveCanvas() {
+        const cfg = getActiveAxisConfig();
+        if (!cfg) return;
+        const ctx = curveCanvas.getContext("2d");
+        const pr = getCurvePlotRect();
+        ctx.clearRect(0, 0, pr.w, pr.h);
+
+        const dz = Number(cfg.deadzone_mm || 0);
+        const sat = Number(cfg.saturation_mm || 3.4);
+        const dzX = pr.padL + (dz / MAX_MM) * pr.plotW;
+        const satX = pr.padL + (sat / MAX_MM) * pr.plotW;
+
+        // Deadzone & Saturation shading
+        ctx.fillStyle = "rgba(251, 113, 133, 0.12)";
+        ctx.fillRect(pr.padL, pr.padT, Math.max(0, dzX - pr.padL), pr.plotH);
+        ctx.fillStyle = "rgba(34, 197, 94, 0.10)";
+        ctx.fillRect(satX, pr.padT, Math.max(0, pr.padL + pr.plotW - satX), pr.plotH);
+
+        // Grid
+        ctx.strokeStyle = "rgba(148,163,184,0.12)";
+        ctx.lineWidth = 1;
+        ctx.font = "10px Segoe UI, sans-serif";
+        ctx.fillStyle = "#7c8ea8";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let p = 0; p <= 100; p += 25) {
+          const y = pr.padT + pr.plotH - (p / 100) * pr.plotH;
+          ctx.beginPath(); ctx.moveTo(pr.padL, y); ctx.lineTo(pr.padL + pr.plotW, y); ctx.stroke();
+          ctx.fillText(p + "%", pr.padL - 5, y);
+        }
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (const mm of [0, 1.0, 2.0, 3.0, 3.6]) {
+          const x = pr.padL + (mm / MAX_MM) * pr.plotW;
+          ctx.beginPath(); ctx.moveTo(x, pr.padT); ctx.lineTo(x, pr.padT + pr.plotH); ctx.stroke();
+          ctx.fillText(mm.toFixed(1), x, pr.padT + pr.plotH + 5);
+        }
+
+        // Response curve path
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        const steps = 90;
+        for (let i = 0; i <= steps; i++) {
+          const mm = (i / steps) * MAX_MM;
+          const out = evalCurveNorm(mm, cfg);
+          const x = pr.padL + (mm / MAX_MM) * pr.plotW;
+          const y = pr.padT + pr.plotH - out * pr.plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Draggable custom control points
+        const pts = cfg.curve_points || [[0, 0], [0.33, 0.33], [0.66, 0.66], [1, 1]];
+        for (let i = 1; i <= 2; i++) {
+          const mmX = dz + pts[i][0] * Math.max(0.05, sat - dz);
+          const px = pr.padL + (mmX / MAX_MM) * pr.plotW;
+          const py = pr.padT + pr.plotH - pts[i][1] * pr.plotH;
+          ctx.fillStyle = cfg.curve_preset === "custom" ? "#fbbf24" : "rgba(251,191,36,0.45)";
+          ctx.strokeStyle = "#080c15";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Live finger press dot
+        const liveMm = getLiveInputMmForSubTab();
+        if (liveMm > 0.01) {
+          const liveOut = evalCurveNorm(liveMm, cfg);
+          const lx = pr.padL + (liveMm / MAX_MM) * pr.plotW;
+          const ly = pr.padT + pr.plotH - liveOut * pr.plotH;
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath();
+          ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // --- Radar Canvases ---
+      function drawRadar(canvas, nx, ny, cfg) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2;
+        const R = w * 0.42;
+        ctx.clearRect(0, 0, w, h);
+
+        // Outer circle
+        ctx.strokeStyle = "rgba(148,163,184,0.3)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+        // Crosshair
+        ctx.strokeStyle = "rgba(148,163,184,0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+        ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+        ctx.stroke();
+
+        // Deadzone ring (relative visual)
+        if (cfg) {
+          const dzRatio = Math.min(0.6, Number(cfg.deadzone_mm || 0) / MAX_MM);
+          ctx.strokeStyle = "rgba(251,113,133,0.35)";
+          ctx.beginPath(); ctx.arc(cx, cy, R * dzRatio, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        const px = cx + nx * R;
+        const py = cy - ny * R;
+        ctx.strokeStyle = "rgba(34,211,238,0.5)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.fillStyle = Math.hypot(nx, ny) > 0.02 ? "#22c55e" : "#22d3ee";
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // --- Update Xbox Visuals ---
+      function setSvgActive(id, active, activeFill) {
+        const g = document.getElementById("svg-" + id);
+        if (!g) return;
+        const shape = g.querySelector("rect, circle");
+        if (!shape) return;
+        if (!shape.dataset.origFill) shape.dataset.origFill = shape.getAttribute("fill") || "#182238";
+        shape.setAttribute("fill", active ? activeFill : shape.dataset.origFill);
+      }
+
+      function updateVigemUI(vigem) {
+        if (!vigem) return;
+        if (vigem.connected) {
+          xboxPill.className = "pill connected";
+          xboxText.textContent = "Xbox 360 Oyuncu #" + ((vigem.user_index ?? 0) + 1);
+          vigemBanner.classList.remove("visible");
+        } else {
+          xboxPill.className = "pill preview";
+          xboxText.textContent = "Önizleme Modu";
+          vigemBanner.classList.add("visible");
+          if (vigem.error) vigemDetail.textContent = vigem.error;
+        }
+        const lm = vigem.large_motor || 0;
+        const rm = vigem.small_motor || 0;
+        rumbleLVal.textContent = String(lm);
+        rumbleRVal.textContent = String(rm);
+        rumbleLFill.style.width = ((lm / 255) * 100).toFixed(1) + "%";
+        rumbleRFill.style.width = ((rm / 255) * 100).toFixed(1) + "%";
+      }
+
+      function renderGamepadState(gp) {
+        if (!gp || !gp.report) return;
+        const rep = gp.report;
+        updateVigemUI(gp.vigem);
+
+        // Triggers
+        const ltPct = Math.round(rep.lt_norm * 100);
+        const rtPct = Math.round(rep.rt_norm * 100);
+        ltVal.textContent = rep.lt_u8 + " / 255 (%" + ltPct + ")";
+        rtVal.textContent = rep.rt_u8 + " / 255 (%" + rtPct + ")";
+        ltFill.style.width = ltPct + "%";
+        rtFill.style.width = rtPct + "%";
+        setSvgActive("LT", rep.lt_norm > 0.02, "rgba(34, 211, 238, 0.55)");
+        setSvgActive("RT", rep.rt_norm > 0.02, "rgba(34, 197, 94, 0.55)");
+
+        // SVG movable stick caps
+        const lsCap = document.getElementById("svg-LS-cap");
+        const lsTxt = document.getElementById("svg-LS-txt");
+        if (lsCap && lsTxt) {
+          const x = 132 + rep.lx_norm * 13;
+          const y = 148 - rep.ly_norm * 13;
+          lsCap.setAttribute("cx", x.toFixed(1));
+          lsCap.setAttribute("cy", y.toFixed(1));
+          lsTxt.setAttribute("x", x.toFixed(1));
+          lsTxt.setAttribute("y", (y + 4).toFixed(1));
+          const lsDown = rep.buttons_active.includes("LS_CLICK");
+          lsCap.setAttribute("fill", lsDown ? "#22c55e" : (Math.hypot(rep.lx_norm, rep.ly_norm) > 0.02 ? "#0ea5e9" : "#1e293b"));
+        }
+
+        const rsCap = document.getElementById("svg-RS-cap");
+        const rsTxt = document.getElementById("svg-RS-txt");
+        if (rsCap && rsTxt) {
+          const x = 332 + rep.rx_norm * 13;
+          const y = 208 - rep.ry_norm * 13;
+          rsCap.setAttribute("cx", x.toFixed(1));
+          rsCap.setAttribute("cy", y.toFixed(1));
+          rsTxt.setAttribute("x", x.toFixed(1));
+          rsTxt.setAttribute("y", (y + 4).toFixed(1));
+          const rsDown = rep.buttons_active.includes("RS_CLICK");
+          rsCap.setAttribute("fill", rsDown ? "#22c55e" : (Math.hypot(rep.rx_norm, rep.ry_norm) > 0.02 ? "#0ea5e9" : "#1e293b"));
+        }
+
+        // Digital SVG highlights
+        const activeSet = new Set(rep.buttons_active || []);
+        setSvgActive("A", activeSet.has("A"), "#16a34a");
+        setSvgActive("B", activeSet.has("B"), "#dc2626");
+        setSvgActive("X", activeSet.has("X"), "#2563eb");
+        setSvgActive("Y", activeSet.has("Y"), "#ca8a04");
+        setSvgActive("LB", activeSet.has("LB"), "#0ea5e9");
+        setSvgActive("RB", activeSet.has("RB"), "#0ea5e9");
+        setSvgActive("BACK", activeSet.has("BACK"), "#38bdf8");
+        setSvgActive("START", activeSet.has("START"), "#38bdf8");
+        setSvgActive("GUIDE", activeSet.has("GUIDE"), "#166534");
+        setSvgActive("DPAD_UP", activeSet.has("DPAD_UP"), "#38bdf8");
+        setSvgActive("DPAD_DOWN", activeSet.has("DPAD_DOWN"), "#38bdf8");
+        setSvgActive("DPAD_LEFT", activeSet.has("DPAD_LEFT"), "#38bdf8");
+        setSvgActive("DPAD_RIGHT", activeSet.has("DPAD_RIGHT"), "#38bdf8");
+
+        // Stick XY radars
+        drawRadar(lsRadar, rep.lx_norm, rep.ly_norm, activeProfile ? activeProfile.left_stick : null);
+        drawRadar(rsRadar, rep.rx_norm, rep.ry_norm, activeProfile ? activeProfile.right_stick : null);
+        lsCoords.textContent = "LX: " + rep.lx_i16 + " · LY: " + rep.ly_i16;
+        rsCoords.textContent = "RX: " + rep.rx_i16 + " · RY: " + rep.ry_i16;
+
+        // Bindings live meters
+        const ci = rep.control_inputs || {};
+        for (const [cid, item] of bindRowMap.entries()) {
+          const val = ci[cid] ? Number(ci[cid].output || 0) : 0;
+          item.fill.style.width = Math.round(val * 100) + "%";
+          item.row.classList.toggle("active-row-hl", val > 0.02);
+        }
+
+        if (activeMainTab === "emu" && activeSubTab !== "digital") {
+          drawCurveCanvas();
+        }
+      }
+
+      // --- Sync Profile Config ---
+      function syncAllFromConfig() {
+        if (!gpConfig) return;
+        chkEmuEnabled.checked = Boolean(gpConfig.enabled);
+        chkLowLatency.checked = Boolean(gpConfig.low_latency);
+        chkSuppress.checked = Boolean(gpConfig.suppress_keys);
+        updateVigemUI(gpConfig.vigem);
+
+        profileSelect.innerHTML = gpConfig.profiles
+          .map((p) => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "</option>")
+          .join("");
+        profileSelect.value = gpConfig.active_profile_id;
+        activeProfile = gpConfig.profiles.find((p) => p.id === gpConfig.active_profile_id) || gpConfig.profiles[0];
+        activeProfDesc.textContent = activeProfile ? (activeProfile.description || activeProfile.name) : "—";
+
+        buildBindingsList();
+        syncEditorFromProfile();
+      }
+
+      // --- Tab 2: 75% Keyboard Monitor ---
+      function depthColor(ratio) {
+        const t = Math.max(0, Math.min(1, ratio));
+        if (t < 0.33) return "#22d3ee";
+        if (t < 0.66) return "#34d399";
+        if (t < 0.88) return "#fbbf24";
+        return "#fb7185";
+      }
+
+      function buildKeyboardMap(layout) {
+        layoutKeys = layout.keys || [];
+        magneticKeys = layoutKeys.filter((k) => !k.knob);
+        keyByIndex.clear();
+        keyEls.clear();
+        kbStage.innerHTML = "";
+
+        const minX = 103, minY = 10, pad = 18, totalW = 713, totalH = 297;
+        for (const k of layoutKeys) {
+          keyByIndex.set(k.index, k);
+          if (!historyMap.has(k.index)) historyMap.set(k.index, []);
+
+          const el = document.createElement("div");
+          el.className = "key" + (k.knob ? " knob" : "") + (k.index === selectedKeyIdx ? " selected" : "");
+          el.style.left = (((k.x - minX + pad) / totalW) * 100).toFixed(4) + "%";
+          el.style.top = (((k.y - minY + pad) / totalH) * 100).toFixed(4) + "%";
+          el.style.width = ((k.w / totalW) * 100).toFixed(4) + "%";
+          el.style.height = ((k.h / totalH) * 100).toFixed(4) + "%";
+          el.title = k.label + " (Matris #" + k.index + ")";
+
+          const fill = document.createElement("div");
+          fill.className = "key-fill";
+          const label = document.createElement("div");
+          label.className = "key-label";
+          label.textContent = k.label;
+          const val = document.createElement("div");
+          val.className = "key-val";
+
+          if (!k.knob) el.appendChild(fill);
+          el.appendChild(label);
+          if (!k.knob) {
+            el.appendChild(val);
+            el.addEventListener("click", () => {
+              selectedKeyIdx = k.index;
+              for (const [idx, obj] of keyEls.entries()) obj.el.classList.toggle("selected", idx === selectedKeyIdx);
+              if (latestState) renderKeyboardTab(latestState);
+            });
+          }
+          kbStage.appendChild(el);
+          keyEls.set(k.index, { el, fill, val, meta: k });
+        }
+      }
+
+      modeMmBtn.addEventListener("click", () => {
+        kbMode = "mm";
+        modeMmBtn.classList.add("active");
+        modeHallBtn.classList.remove("active");
+        if (latestState) renderKeyboardTab(latestState);
+      });
+      modeHallBtn.addEventListener("click", () => {
+        kbMode = "hall";
+        modeHallBtn.classList.add("active");
+        modeMmBtn.classList.remove("active");
+        if (latestState) renderKeyboardTab(latestState);
+      });
+      resetBtn.addEventListener("click", async () => {
+        await apiPost("/api/reset", {});
+        historyMap.clear();
+      });
+
+      function renderKeyboardTab(state) {
+        const travelMap = state.travel_mm_by_index || {};
+        const deltaMap = state.hall_delta_by_index || {};
+
+        for (const [idx, item] of keyEls.entries()) {
+          if (item.meta.knob) continue;
+          const sidx = String(idx);
+          const mm = Number(travelMap[sidx] || 0);
+          const delta = Number(deltaMap[sidx] || 0);
+
+          const arr = historyMap.get(idx);
+          if (arr) {
+            arr.push(mm);
+            if (arr.length > HISTORY_LEN) arr.shift();
+          }
+
+          if (kbMode === "mm") {
+            const ratio = Math.min(1, mm / MAX_MM);
+            item.fill.style.height = (ratio * 100).toFixed(1) + "%";
+            item.fill.style.background = depthColor(ratio);
+            const active = mm > 0.02;
+            item.el.classList.toggle("active", active);
+            item.el.classList.remove("show-val");
+            item.val.textContent = active ? mm.toFixed(2) : "";
+          } else {
+            const ratio = Math.min(1, Math.abs(delta) / 800);
+            item.fill.style.height = (ratio * 100).toFixed(1) + "%";
+            item.fill.style.background = depthColor(ratio);
+            const show = Math.abs(delta) > 8 || mm > 0.02;
+            item.el.classList.toggle("active", mm > 0.02);
+            item.el.classList.toggle("show-val", show);
+            item.val.textContent = show ? (delta > 0 ? "+" + delta : String(delta)) : "";
+          }
+        }
+
+        const meta = keyByIndex.get(selectedKeyIdx);
+        if (meta) {
+          const sidx = String(selectedKeyIdx);
+          const mm = Number(travelMap[sidx] || 0);
+          const peak = state.peak_mm_by_index ? Number(state.peak_mm_by_index[sidx] || 0) : 0;
+          const hall = state.hall_by_index ? state.hall_by_index[sidx] : undefined;
+          const base = state.hall_baseline_by_index ? state.hall_baseline_by_index[sidx] : undefined;
+          const delta = state.hall_delta_by_index ? state.hall_delta_by_index[sidx] : undefined;
+          const pct = Math.min(100, (mm / MAX_MM) * 100);
+          selCap.textContent = meta.label;
+          selHid.textContent = "HID Usage: " + meta.hid;
+          selMeta.textContent = "Matris #" + meta.index;
+          selMm.textContent = mm.toFixed(2) + " mm";
+          selPct.textContent = "%" + pct.toFixed(1) + " derinlik";
+          selMeter.style.width = pct.toFixed(1) + "%";
+          selPeak.textContent = peak.toFixed(2) + " mm";
+          selHall.textContent = hall !== undefined ? String(hall) : "—";
+          selDelta.textContent = (base !== undefined && delta !== undefined) ? (base + " (" + (delta > 0 ? "+" : "") + delta + ")") : "—";
+        }
+
+        const activeKeys = state.active_keys || [];
+        if (activeKeys.length === 0) {
+          activeListEl.innerHTML = '<div style="color:var(--text-2); text-align:center; padding:8px;">Klavyede bir tuşa basın...</div>';
+        } else {
+          activeListEl.innerHTML = activeKeys.slice(0, 12).map((k) => {
+            const color = depthColor(Math.min(1, k.travel_mm / MAX_MM));
+            return '<div class="active-row-k"><div style="font-weight:700;">' + escapeHtml(k.label) +
+              '</div><div class="bar-bg"><div class="bar-fg" style="width:' + k.percent + "%;background:" + color +
+              ';"></div></div><div style="text-align:right;">' + k.travel_mm.toFixed(2) + " mm</div></div>";
+          }).join("");
+        }
+      }
+
+      function drawScope() {
+        requestAnimationFrame(drawScope);
+        if (activeMainTab !== "kb") return;
+        const rect = scopeCanvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.floor(rect.width), h = Math.floor(rect.height);
+        if (scopeCanvas.width !== Math.floor(w * dpr) || scopeCanvas.height !== Math.floor(h * dpr)) {
+          scopeCanvas.width = Math.floor(w * dpr);
+          scopeCanvas.height = Math.floor(h * dpr);
+        }
+
+        const ctx = scopeCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 40, padR = 12, padT = 12, padB = 20;
+        const plotW = w - padL - padR, plotH = h - padT - padB;
+        ctx.font = "11px Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        for (const t of [0, 0.5, 1.0, 2.0, 3.0, 3.6]) {
+          const y = padT + plotH - (t / MAX_MM) * plotH;
+          ctx.strokeStyle = "rgba(148,163,184,0.12)";
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.fillStyle = "#7c8ea8";
+          ctx.fillText(t.toFixed(1), padL - 6, y);
+        }
+
+        const chosen = [];
+        if (keyByIndex.has(selectedKeyIdx)) chosen.push(selectedKeyIdx);
+        if (latestState && Array.isArray(latestState.active_keys)) {
+          for (const k of latestState.active_keys) {
+            if (chosen.length >= 5) break;
+            if (!chosen.includes(k.index)) chosen.push(k.index);
+          }
+        }
+
+        const legendHtml = [];
+        chosen.forEach((idx, slot) => {
+          const color = TRACE_COLORS[slot % TRACE_COLORS.length];
+          const series = historyMap.get(idx) || [];
+          const meta = keyByIndex.get(idx);
+          const curMm = latestState && latestState.travel_mm_by_index ? Number(latestState.travel_mm_by_index[String(idx)] || 0) : 0;
+          if (meta) {
+            legendHtml.push('<span class="legend-item"><span class="legend-swatch" style="background:' + color + ';"></span><span>' + escapeHtml(meta.label) + ": " + curMm.toFixed(2) + " mm</span></span>");
+          }
+          if (series.length < 2) return;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = idx === selectedKeyIdx ? 2.4 : 1.7;
+          ctx.beginPath();
+          const startOffset = HISTORY_LEN - series.length;
+          for (let i = 0; i < series.length; i++) {
+            const x = padL + ((startOffset + i) / (HISTORY_LEN - 1)) * plotW;
+            const y = padT + plotH - (Math.min(MAX_MM, Math.max(0, series[i])) / MAX_MM) * plotH;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+        scopeLegend.innerHTML = legendHtml.join("");
+      }
+
+      // --- Main SSE Frame Handler ---
+      function onFrame(state) {
+        latestState = state;
+        connPill.className = "pill " + (state.connected ? "connected" : "disconnected");
+        connText.textContent = state.connected ? "Klavye Bağlı" : "Klavye Bekleniyor";
+        fwPill.textContent = state.firmware_hex ? "FW " + state.firmware_hex : "FW —";
+        hzPill.textContent = (state.poll_hz ? state.poll_hz.toFixed(0) : "0") + " Hz";
+
+        if (!state.connected && state.error) {
+          errorBanner.textContent = state.error;
+          errorBanner.classList.add("visible");
+        } else {
+          errorBanner.classList.remove("visible");
+        }
+
+        // Handle "Tuşa Bas" physical key capture
+        if (capturingCtrlId && state.active_keys) {
+          const deepest = state.active_keys[0];
+          if (captureWaitRelease) {
+            if (!deepest || deepest.travel_mm < 0.25) {
+              captureWaitRelease = false;
+            }
+          } else if (deepest && deepest.travel_mm >= 0.80) {
+            if (deepest.name === "Esc") {
+              stopCapture();
+            } else {
+              const cid = capturingCtrlId;
+              activeProfile.bindings[cid] = deepest.index;
+              const item = bindRowMap.get(cid);
+              if (item) item.sel.value = String(deepest.index);
+              stopCapture();
+              scheduleProfileSave();
+            }
+          }
+        }
+
+        if (state.gamepad) {
+          if (gpConfig && state.gamepad.enabled !== chkEmuEnabled.checked) {
+            chkEmuEnabled.checked = Boolean(state.gamepad.enabled);
+          }
+          renderGamepadState(state.gamepad);
+        }
+
+        if (state.midi) {
+          renderMidiState(state.midi);
+        }
+
+        renderKeyboardTab(state);
+      }
+
+      // =========================================================
+      // MIDI CONTROLLER + POLYPHONIC WEBAUDIO SYNTH
+      // =========================================================
+      const loopMidiBanner = document.getElementById("loopmidi-banner");
+      const chkMidiEnabled = document.getElementById("chk-midi-enabled");
+      const chkWebSynth = document.getElementById("chk-web-synth");
+      const midiPortSelect = document.getElementById("midi-port-select");
+      const midiPresetDesc = document.getElementById("midi-preset-desc");
+      const midiSavePill = document.getElementById("midi-save-pill");
+      const pianoKeysEl = document.getElementById("piano-keys");
+      const pbThumb = document.getElementById("pb-thumb");
+      const pbVal = document.getElementById("pb-val");
+      const ccFadersGrid = document.getElementById("cc-faders-grid");
+      const midiOctave = document.getElementById("midi-octave");
+      const midiTranspose = document.getElementById("midi-transpose");
+      const midiChannel = document.getElementById("midi-channel");
+      const midiProgram = document.getElementById("midi-program");
+      const mrngAct = document.getElementById("mrng-act");
+      const mrngRel = document.getElementById("mrng-rel");
+      const mrngVsens = document.getElementById("mrng-vsens");
+      const mrngAtStart = document.getElementById("mrng-atstart");
+      const midiVcurve = document.getElementById("midi-vcurve");
+      const midiAtMode = document.getElementById("midi-atmode");
+      const midiPbDown = document.getElementById("midi-pb-down");
+      const midiPbUp = document.getElementById("midi-pb-up");
+      const midiCcList = document.getElementById("midi-cc-list");
+      const midiLog = document.getElementById("midi-log");
+
+      const GM_INSTRUMENTS = [
+        [0, "0 · Acoustic Grand Piano"], [4, "4 · Electric Piano 1"], [11, "11 · Vibraphone"],
+        [16, "16 · Drawbar Organ"], [24, "24 · Nylon Guitar"], [33, "33 · Finger Bass"],
+        [38, "38 · Synth Bass 1"], [48, "48 · String Ensemble"], [80, "80 · Lead 1 (Square)"],
+        [81, "81 · Lead 2 (Sawtooth)"], [88, "88 · Pad 1 (New Age)"], [89, "89 · Pad 2 (Warm)"],
+      ];
+
+      midiChannel.innerHTML = Array.from({ length: 16 }, (_, i) => '<option value="' + (i + 1) + '">Kanal ' + (i + 1) + (i === 9 ? " (Davul)" : "") + "</option>").join("");
+      midiProgram.innerHTML = GM_INSTRUMENTS.map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join("");
+
+      let midiStateCfg = null;
+      let midiSaveTimer = null;
+      let lastMidiSeq = 0;
+      const pianoKeyDom = new Map(); // midiNote -> {el, atBar, qwerty}
+      const midiLogLines = [];
+
+      // Built-in WebAudio Polyphonic Synth
+      let audioCtx = null;
+      const synthVoices = new Map(); // note -> {osc1, osc2, filter, gain, baseFreq}
+      const sustainedNotes = new Set();
+      let sustainDown = false;
+      let synthPitchSemis = 0;
+      let synthCutoffHz = 5200;
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function noteToFreq(n) {
+        return 440 * Math.pow(2, (n - 69) / 12);
+      }
+
+      function synthNoteOn(note, vel) {
+        if (!chkWebSynth.checked) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        synthNoteOff(note, true);
+        sustainedNotes.delete(note);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = "triangle";
+        osc2.type = "sawtooth";
+        const f = noteToFreq(note + synthPitchSemis);
+        osc1.frequency.setValueAtTime(f, ctx.currentTime);
+        osc2.frequency.setValueAtTime(f * 1.003, ctx.currentTime);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(Math.max(400, synthCutoffHz * (0.35 + (vel / 127) * 0.65)), ctx.currentTime);
+
+        const amp = Math.max(0.03, (vel / 127) * 0.24);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(amp, ctx.currentTime + 0.012);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start();
+        osc2.start();
+        synthVoices.set(note, { osc1, osc2, filter, gain, baseNote: note });
+      }
+
+      function synthNoteOff(note, immediate) {
+        if (!immediate && sustainDown) {
+          sustainedNotes.add(note);
+          return;
+        }
+        const v = synthVoices.get(note);
+        if (!v || !audioCtx) return;
+        synthVoices.delete(note);
+        const now = audioCtx.currentTime;
+        try {
+          v.gain.gain.cancelScheduledValues(now);
+          v.gain.gain.setValueAtTime(Math.max(0.0001, v.gain.gain.value), now);
+          v.gain.gain.exponentialRampToValueAtTime(0.0001, now + (immediate ? 0.02 : 0.14));
+          v.osc1.stop(now + (immediate ? 0.03 : 0.16));
+          v.osc2.stop(now + (immediate ? 0.03 : 0.16));
+        } catch (_) {}
+      }
+
+      function synthAllOff() {
+        sustainDown = false;
+        sustainedNotes.clear();
+        for (const n of Array.from(synthVoices.keys())) {
+          synthNoteOff(n, true);
+        }
+      }
+
+      function buildPianoKeyboard() {
+        pianoKeysEl.innerHTML = "";
+        pianoKeyDom.clear();
+        const START = 48; // C3
+        const END = 79;   // G5
+        const BLACK_SET = new Set([1, 3, 6, 8, 10]);
+        const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+        const whites = [];
+        for (let n = START; n <= END; n++) {
+          if (!BLACK_SET.has(n % 12)) whites.push(n);
+        }
+        const wWidthPct = 100 / whites.length;
+
+        const keyMapForNote = new Map();
+        if (midiStateCfg && midiStateCfg.config && midiStateCfg.config.note_bindings) {
+          const shift = Number(midiStateCfg.config.octave || 0) * 12 + Number(midiStateCfg.config.transpose || 0);
+          for (const [kStr, baseNote] of Object.entries(midiStateCfg.config.note_bindings)) {
+            const kmeta = keyByIndex.get(Number(kStr));
+            const actual = Number(baseNote) + shift;
+            if (kmeta && !keyMapForNote.has(actual)) {
+              keyMapForNote.set(actual, kmeta.label);
+            }
+          }
+        }
+
+        // White keys
+        whites.forEach((n, i) => {
+          const el = document.createElement("div");
+          el.className = "pkey-white";
+          el.style.left = (i * wWidthPct).toFixed(4) + "%";
+          el.style.width = wWidthPct.toFixed(4) + "%";
+          const atBar = document.createElement("div");
+          atBar.className = "pkey-at";
+          const qw = document.createElement("div");
+          qw.className = "pkey-qwerty";
+          qw.textContent = keyMapForNote.get(n) || "";
+          const nl = document.createElement("div");
+          nl.className = "pkey-note";
+          nl.textContent = NAMES[n % 12] + ((Math.floor(n / 12)) - 1);
+          el.append(atBar, qw, nl);
+          el.addEventListener("pointerdown", () => { synthNoteOn(n, 105); el.classList.add("active"); });
+          el.addEventListener("pointerup", () => { synthNoteOff(n, false); el.classList.remove("active"); });
+          el.addEventListener("pointerleave", () => { synthNoteOff(n, false); el.classList.remove("active"); });
+          pianoKeysEl.appendChild(el);
+          pianoKeyDom.set(n, { el, atBar });
+        });
+
+        // Black keys
+        let whiteCounter = -1;
+        for (let n = START; n <= END; n++) {
+          if (!BLACK_SET.has(n % 12)) {
+            whiteCounter++;
+            continue;
+          }
+          const el = document.createElement("div");
+          el.className = "pkey-black";
+          const bw = wWidthPct * 0.64;
+          el.style.left = (((whiteCounter + 1) * wWidthPct) - (bw / 2)).toFixed(4) + "%";
+          el.style.width = bw.toFixed(4) + "%";
+          const atBar = document.createElement("div");
+          atBar.className = "pkey-at";
+          const qw = document.createElement("div");
+          qw.className = "pkey-qwerty";
+          qw.textContent = keyMapForNote.get(n) || "";
+          const nl = document.createElement("div");
+          nl.className = "pkey-note";
+          nl.textContent = NAMES[n % 12];
+          el.append(atBar, qw, nl);
+          el.addEventListener("pointerdown", () => { synthNoteOn(n, 105); el.classList.add("active"); });
+          el.addEventListener("pointerup", () => { synthNoteOff(n, false); el.classList.remove("active"); });
+          el.addEventListener("pointerleave", () => { synthNoteOff(n, false); el.classList.remove("active"); });
+          pianoKeysEl.appendChild(el);
+          pianoKeyDom.set(n, { el, atBar });
+        }
+      }
+
+      function scheduleMidiSave() {
+        if (!midiStateCfg || !midiStateCfg.config) return;
+        midiSavePill.textContent = "Kaydediliyor...";
+        clearTimeout(midiSaveTimer);
+        midiSaveTimer = setTimeout(async () => {
+          try {
+            const res = await fetch("/api/midi/config", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(midiStateCfg.config),
+            });
+            midiStateCfg = await res.json();
+            midiSavePill.textContent = "Kaydedildi";
+            buildPianoKeyboard();
+          } catch (_) {
+            midiSavePill.textContent = "Kayıt hatası";
+          }
+        }, 140);
+      }
+
+      function renderMidiCcList() {
+        if (!midiStateCfg || !midiStateCfg.config) return;
+        const ccs = midiStateCfg.config.cc_bindings || [];
+        const keyOpts = magneticKeys.map((k) => '<option value="' + k.index + '">' + escapeHtml(k.label) + "</option>").join("");
+        midiCcList.innerHTML = "";
+        ccs.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "midi-cc-edit-row";
+
+          const ksel = document.createElement("select");
+          ksel.innerHTML = keyOpts;
+          ksel.value = String(item.key_index);
+          ksel.addEventListener("change", () => { item.key_index = Number(ksel.value); scheduleMidiSave(); });
+
+          const ccIn = document.createElement("input");
+          ccIn.type = "number"; ccIn.min = "0"; ccIn.max = "127"; ccIn.value = item.cc;
+          ccIn.title = "MIDI CC Numarası";
+          ccIn.addEventListener("change", () => { item.cc = Number(ccIn.value); scheduleMidiSave(); });
+
+          const nameIn = document.createElement("input");
+          nameIn.type = "text"; nameIn.value = item.name || "";
+          nameIn.addEventListener("change", () => { item.name = nameIn.value; scheduleMidiSave(); });
+
+          const modeSel = document.createElement("select");
+          modeSel.innerHTML = '<option value="continuous">Analog</option><option value="toggle">Toggle</option>';
+          modeSel.value = item.mode || "continuous";
+          modeSel.addEventListener("change", () => { item.mode = modeSel.value; scheduleMidiSave(); });
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn sm danger"; delBtn.type = "button"; delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            ccs.splice(idx, 1);
+            renderMidiCcList();
+            scheduleMidiSave();
+          });
+
+          row.append(ksel, ccIn, nameIn, modeSel, delBtn);
+          midiCcList.appendChild(row);
+        });
+      }
+
+      function syncMidiConfigUI() {
+        if (!midiStateCfg) return;
+        chkMidiEnabled.checked = Boolean(midiStateCfg.enabled);
+        loopMidiBanner.classList.toggle("visible", !midiStateCfg.has_loopback_port);
+
+        midiPortSelect.innerHTML = (midiStateCfg.ports || []).map((p) =>
+          '<option value="' + p.index + '">' + escapeHtml(p.name) + (p.is_loopback ? " ★ (DAW)" : "") + "</option>"
+        ).join("");
+        if (midiStateCfg.active_port_index !== null && midiStateCfg.active_port_index !== undefined) {
+          midiPortSelect.value = String(midiStateCfg.active_port_index);
+        }
+
+        const c = midiStateCfg.config;
+        if (c) {
+          midiPresetDesc.textContent = c.description || c.name || "";
+          midiOctave.value = String(c.octave || 0);
+          midiTranspose.value = String(c.transpose || 0);
+          midiChannel.value = String(c.channel || 1);
+          midiProgram.value = String(c.program || 0);
+          mrngAct.value = c.actuation_mm; document.getElementById("mval-act").textContent = Number(c.actuation_mm).toFixed(2) + " mm";
+          mrngRel.value = c.release_mm; document.getElementById("mval-rel").textContent = Number(c.release_mm).toFixed(2) + " mm";
+          mrngVsens.value = c.velocity_sensitivity; document.getElementById("mval-vsens").textContent = Number(c.velocity_sensitivity).toFixed(2) + "×";
+          mrngAtStart.value = c.aftertouch_start_mm; document.getElementById("mval-atstart").textContent = Number(c.aftertouch_start_mm).toFixed(2) + " mm";
+          midiVcurve.value = c.velocity_curve || "linear";
+          midiAtMode.value = c.aftertouch_mode || "poly";
+
+          const keyOptsNone = '<option value="">— Yok —</option>' +
+            magneticKeys.map((k) => '<option value="' + k.index + '">' + escapeHtml(k.label) + "</option>").join("");
+          midiPbDown.innerHTML = keyOptsNone;
+          midiPbUp.innerHTML = keyOptsNone;
+          midiPbDown.value = c.pitch_bend_down_key != null ? String(c.pitch_bend_down_key) : "";
+          midiPbUp.value = c.pitch_bend_up_key != null ? String(c.pitch_bend_up_key) : "";
+
+          for (const b of document.querySelectorAll(".midi-preset-btn")) {
+            b.classList.toggle("primary", b.dataset.preset === c.preset_id);
+          }
+          renderMidiCcList();
+          buildPianoKeyboard();
+        }
+      }
+
+      function renderMidiState(m) {
+        if (m.enabled) {
+          midiPill.className = "pill connected";
+          midiText.textContent = "MIDI Aktif · " + (m.active_port_name || "Port");
+        } else {
+          midiPill.className = "pill preview";
+          midiText.textContent = "MIDI Hazır";
+        }
+        if (chkMidiEnabled.checked !== Boolean(m.enabled)) {
+          chkMidiEnabled.checked = Boolean(m.enabled);
+        }
+
+        // Piano active highlight & Aftertouch fill
+        const activeNotes = m.active_notes || {};
+        for (const [noteNum, dom] of pianoKeyDom.entries()) {
+          const info = activeNotes[String(noteNum)];
+          if (info) {
+            dom.el.classList.add("active");
+            dom.atBar.style.height = Math.round((info.pressure / 127) * 100) + "%";
+          } else {
+            dom.el.classList.remove("active");
+            dom.atBar.style.height = "0%";
+          }
+        }
+
+        // Pitch bend visual
+        const pb = Number(m.pitch_bend ?? 8192);
+        const pbNorm = (pb - 8192) / 8192; // -1..+1
+        pbThumb.style.top = "calc(" + (50 - pbNorm * 44).toFixed(1) + "% - 7px)";
+        pbVal.textContent = String(pb - 8192);
+
+        // Live CC faders
+        const ccs = m.cc_outputs || [];
+        ccFadersGrid.innerHTML = ccs.map((cc) => {
+          const pct = Math.round((cc.value / 127) * 100);
+          return '<div class="cc-fader-row">' +
+            '<span title="CC ' + cc.cc + '">[' + escapeHtml(cc.key_label) + "] " + escapeHtml(cc.name) + "</span>" +
+            '<div class="bar-bg"><div class="bar-fg" style="width:' + pct + '%;background:#22d3ee;"></div></div>' +
+            '<span style="text-align:right;">' + cc.value + "</span></div>";
+        }).join("");
+
+        // Process new MIDI events (for WebAudio Synth + Log)
+        const events = m.recent_events || [];
+        let logChanged = false;
+        for (const ev of events) {
+          if (ev.seq <= lastMidiSeq) continue;
+          lastMidiSeq = ev.seq;
+          logChanged = true;
+
+          if (m.enabled && chkWebSynth.checked) {
+            if (ev.kind === "NOTE ON") synthNoteOn(ev.data1, ev.data2);
+            else if (ev.kind === "NOTE OFF") synthNoteOff(ev.data1, false);
+            else if (ev.kind === "POLY AT" || ev.kind === "CH AT") {
+              const p = ev.kind === "POLY AT" ? ev.data2 : ev.data1;
+              if (audioCtx) {
+                for (const v of synthVoices.values()) {
+                  v.filter.frequency.setTargetAtTime(500 + (p / 127) * 7000, audioCtx.currentTime, 0.02);
+                }
+              }
+            } else if (ev.kind === "CC") {
+              if (ev.data1 === 64) {
+                sustainDown = ev.data2 >= 64;
+                if (!sustainDown) {
+                  for (const sn of Array.from(sustainedNotes)) synthNoteOff(sn, false);
+                  sustainedNotes.clear();
+                }
+              } else if (ev.data1 === 74 && audioCtx) {
+                synthCutoffHz = 400 + (ev.data2 / 127) * 9000;
+                for (const v of synthVoices.values()) {
+                  v.filter.frequency.setTargetAtTime(synthCutoffHz, audioCtx.currentTime, 0.02);
+                }
+              }
+            } else if (ev.kind === "PITCH BEND" && audioCtx) {
+              synthPitchSemis = (ev.data1 / 8192) * 2;
+              for (const v of synthVoices.values()) {
+                const f = noteToFreq(v.baseNote + synthPitchSemis);
+                v.osc1.frequency.setTargetAtTime(f, audioCtx.currentTime, 0.01);
+                v.osc2.frequency.setTargetAtTime(f * 1.003, audioCtx.currentTime, 0.01);
+              }
+            }
+          }
+
+          midiLogLines.unshift(ev);
+          if (midiLogLines.length > 60) midiLogLines.pop();
+        }
+
+        if (logChanged) {
+          midiLog.innerHTML = midiLogLines.map((ev) => {
+            let cls = "mtag-cc";
+            if (ev.kind === "NOTE ON") cls = "mtag-note-on";
+            else if (ev.kind === "NOTE OFF") cls = "mtag-note-off";
+            else if (ev.kind.includes("AT")) cls = "mtag-at";
+            else if (ev.kind === "PITCH BEND") cls = "mtag-pb";
+            const dStr = ev.label ? (ev.label + " (" + ev.data1 + " → " + ev.data2 + ")") : (ev.data1 + " → " + ev.data2);
+            return '<div class="midi-log-row"><span class="' + cls + '">' + ev.kind + "</span><span>Ch " + ev.channel + "</span><span>" + escapeHtml(dStr) + "</span></div>";
+          }).join("");
+        }
+      }
+
+      // MIDI UI Event Listeners
+      chkMidiEnabled.addEventListener("change", async () => {
+        if (chkMidiEnabled.checked && chkWebSynth.checked) ensureAudioCtx();
+        if (!chkMidiEnabled.checked) synthAllOff();
+        midiStateCfg = await apiPost("/api/midi/settings", { enabled: chkMidiEnabled.checked });
+      });
+
+      chkWebSynth.addEventListener("change", () => {
+        if (chkWebSynth.checked) ensureAudioCtx();
+        else synthAllOff();
+      });
+
+      midiPortSelect.addEventListener("change", async () => {
+        midiStateCfg = await apiPost("/api/midi/port", { index: Number(midiPortSelect.value) });
+        syncMidiConfigUI();
+      });
+
+      const refreshPorts = async () => {
+        midiStateCfg = await apiPost("/api/midi/port", { refresh: true });
+        syncMidiConfigUI();
+      };
+      document.getElementById("btn-midi-port-refresh").addEventListener("click", refreshPorts);
+      document.getElementById("btn-refresh-midi-ports").addEventListener("click", refreshPorts);
+
+      document.getElementById("btn-install-loopmidi").addEventListener("click", async () => {
+        await apiPost("/api/midi/install-loopmidi", {});
+        window.alert("loopMIDI kurulumu başlatıldı. Kurulum sonrası loopMIDI'yi açıp '+' ile port ekleyin ve 'Portları Yenile'ye tıklayın.");
+      });
+
+      document.getElementById("btn-midi-panic").addEventListener("click", async () => {
+        synthAllOff();
+        midiStateCfg = await apiPost("/api/midi/panic", {});
+      });
+
+      for (const b of document.querySelectorAll(".midi-preset-btn")) {
+        b.addEventListener("click", async () => {
+          synthAllOff();
+          midiStateCfg = await apiPost("/api/midi/preset", { id: b.dataset.preset });
+          syncMidiConfigUI();
+        });
+      }
+
+      midiOctave.addEventListener("change", () => { midiStateCfg.config.octave = Number(midiOctave.value); scheduleMidiSave(); });
+      midiTranspose.addEventListener("change", () => { midiStateCfg.config.transpose = Number(midiTranspose.value); scheduleMidiSave(); });
+      midiChannel.addEventListener("change", () => { midiStateCfg.config.channel = Number(midiChannel.value); scheduleMidiSave(); });
+      midiProgram.addEventListener("change", () => { midiStateCfg.config.program = Number(midiProgram.value); scheduleMidiSave(); });
+      midiVcurve.addEventListener("change", () => { midiStateCfg.config.velocity_curve = midiVcurve.value; scheduleMidiSave(); });
+      midiAtMode.addEventListener("change", () => { midiStateCfg.config.aftertouch_mode = midiAtMode.value; scheduleMidiSave(); });
+      midiPbDown.addEventListener("change", () => {
+        midiStateCfg.config.pitch_bend_down_key = midiPbDown.value === "" ? null : Number(midiPbDown.value);
+        scheduleMidiSave();
+      });
+      midiPbUp.addEventListener("change", () => {
+        midiStateCfg.config.pitch_bend_up_key = midiPbUp.value === "" ? null : Number(midiPbUp.value);
+        scheduleMidiSave();
+      });
+
+      mrngAct.addEventListener("input", () => {
+        midiStateCfg.config.actuation_mm = Number(mrngAct.value);
+        document.getElementById("mval-act").textContent = Number(mrngAct.value).toFixed(2) + " mm";
+        scheduleMidiSave();
+      });
+      mrngRel.addEventListener("input", () => {
+        midiStateCfg.config.release_mm = Number(mrngRel.value);
+        document.getElementById("mval-rel").textContent = Number(mrngRel.value).toFixed(2) + " mm";
+        scheduleMidiSave();
+      });
+      mrngVsens.addEventListener("input", () => {
+        midiStateCfg.config.velocity_sensitivity = Number(mrngVsens.value);
+        document.getElementById("mval-vsens").textContent = Number(mrngVsens.value).toFixed(2) + "×";
+        scheduleMidiSave();
+      });
+      mrngAtStart.addEventListener("input", () => {
+        midiStateCfg.config.aftertouch_start_mm = Number(mrngAtStart.value);
+        document.getElementById("mval-atstart").textContent = Number(mrngAtStart.value).toFixed(2) + " mm";
+        scheduleMidiSave();
+      });
+
+      document.getElementById("btn-add-cc").addEventListener("click", () => {
+        if (!midiStateCfg || !midiStateCfg.config || magneticKeys.length === 0) return;
+        midiStateCfg.config.cc_bindings.push({
+          key_index: magneticKeys[0].index,
+          cc: 74,
+          name: "CC 74",
+          min_val: 0,
+          max_val: 127,
+          mode: "continuous",
+        });
+        renderMidiCcList();
+        scheduleMidiSave();
+      });
+
+      document.getElementById("btn-clear-midi-log").addEventListener("click", () => {
+        midiLogLines.length = 0;
+        midiLog.innerHTML = '<div style="color:var(--text-2); text-align:center; padding:18px;">Temizlendi.</div>';
+      });
+
+      function connectStream() {
+        const es = new EventSource("/api/stream");
+        es.onmessage = (evt) => {
+          try {
+            onFrame(JSON.parse(evt.data));
+          } catch (err) {
+            console.error(err);
+          }
+        };
+        es.onerror = () => {
+          connPill.className = "pill disconnected";
+          connText.textContent = "Yeniden Bağlanıyor...";
+        };
+      }
+
+      async function init() {
+        const [layoutRes, cfgRes, midiRes] = await Promise.all([
+          fetch("/api/layout"),
+          fetch("/api/gamepad/config"),
+          fetch("/api/midi/config"),
+        ]);
+        const layout = await layoutRes.json();
+        gpConfig = await cfgRes.json();
+        midiStateCfg = await midiRes.json();
+
+        buildKeyboardMap(layout);
+        syncAllFromConfig();
+        syncMidiConfigUI();
+
+        try {
+          const stRes = await fetch("/api/state");
+          onFrame(await stRes.json());
+        } catch (_) {}
+
+        connectStream();
+        requestAnimationFrame(drawScope);
+      }
+
+      init().catch((err) => {
+        errorBanner.textContent = "Başlatma hatası: " + err.message;
+        errorBanner.classList.add("visible");
+      });
+    })();
+  </script>
+</body>
+</html>

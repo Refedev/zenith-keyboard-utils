@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.tmp
+*.log
+.venv/
+venv/
+profiles.json
+midi_config.json
+.DS_Store
+Thumbs.db
